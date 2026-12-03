@@ -249,6 +249,16 @@ summary{cursor:pointer;font-weight:700}
 .dcard{color:#fff}
 .pips span{background:rgba(255,255,255,.3)}
 .pips span.on{background:#fff;color:var(--c)}
+
+/* Diego (3-XII): más respuesta al acertar: la casilla brilla, sale confeti y los puntos vuelan al marcador */
+.vuelo{position:fixed;z-index:60;pointer-events:none;font-family:var(--display);font-weight:800;font-size:60px;line-height:1;color:#fff;background:var(--good);padding:8px 22px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.28);transform:translate(-50%,-50%);white-space:nowrap}
+.team .pts{display:inline-block;transform-origin:center}
+.team .pts.late{animation:late .8s ease-out}
+@keyframes late{0%{transform:scale(1)}35%{transform:scale(1.8);color:var(--good)}100%{transform:scale(1)}}
+.slot.brilla{animation:brilla .8s ease-in-out 3}
+@keyframes brilla{0%,100%{box-shadow:0 0 0 0 rgba(255,206,40,0)}50%{box-shadow:0 0 30px 10px rgba(255,206,40,.9)}}
+#confeti{position:fixed;inset:0;width:100vw;height:100vh;z-index:59;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.slot.brilla,.team .pts.late{animation:none}}
 </style>
 </head>
 <body>
@@ -267,7 +277,7 @@ summary{cursor:pointer;font-weight:700}
       <p class="cardno" id="cardno"></p>
       <button class="flip" id="flip" disabled>
         <span class="inner">
-          <span class="face front"><span class="brand">OÍDO TOTAL</span><span class="qr" id="qr"></span><span class="num" id="fnum"></span></span>
+          <span class="face front"><span class="brand">OÍDO TOTAL</span><span class="qr" id="qr"></span></span>
           <span class="face back dcard" id="dcard">
             <span class="comp" id="rComp"></span>
             <span class="sig" id="rSig"></span>
@@ -284,7 +294,7 @@ summary{cursor:pointer;font-weight:700}
       </div>
       <a class="open" id="open" href="#" target="_blank" rel="noopener">Abrir en Spotify desde este equipo (muestra el título)</a>
       <div class="reveal" id="reveal" hidden>
-        <div class="yr" id="rYear"></div>
+        <div class="yr" id="rYear" hidden></div>
         <div class="verdict" id="verdict"></div>
         <div class="bonus">
           <button id="bComp" aria-pressed="false">Dijo el compositor · +1 comodín</button>
@@ -2995,7 +3005,7 @@ function render(){
   $("cardno").hidden = !!d; deckInfo();
   if(!d){ $("cardno").textContent = "No quedan obras"; return; }
   const url = "https://open.spotify.com/track/" + d.id;
-  $("open").href = url; $("fnum").textContent = "n.º " + d.n;
+  $("open").href = url;   // sin número bajo el QR (Diego, 3-XII: no aporta nada)
   if($("qr").dataset.id !== d.id){
     const q = qrcode(0, "M"); q.addData(url); q.make();
     $("qr").innerHTML = q.createSvgTag({cellSize:6, margin:0, scalable:true}); $("qr").dataset.id = d.id;
@@ -3018,14 +3028,59 @@ function render(){
     const pts = score(st.pick, boxReal, L), v = $("verdict"), who = st.teams[st.turn].name, ex = LV[L].ex;
     v.className = "verdict " + (pts===ex ? "good" : pts ? "near" : "bad");
     const fallidos = st.steals.filter(s => s.team !== st.stolenBy), cerca = fallidos.filter(s => Math.abs(s.pick - boxReal) === 1).map(s => st.teams[s.team].name), failed = fallidos.filter(s => Math.abs(s.pick - boxReal) !== 1).map(s => st.teams[s.team].name);
-    // Diego (3-XII): el resultado de la casilla ya se ve en la carta; aquí solo se explican los robos
-    let txt = "";
-    if(st.stolenBy !== null){ v.className = "verdict near"; txt = "Robo: +" + ex + " para " + st.teams[st.stolenBy].name + ". " + who + " no puntúa."; }
-    if(cerca.length) txt += " Robo de " + cerca.join(" y ") + " en la casilla contigua: recupera" + (cerca.length > 1 ? "n" : "") + " el comodín.";
-    if(failed.length) txt += " Robo fallido de " + failed.join(" y ") + ": comodín perdido.";
-    v.textContent = txt.trim(); v.hidden = !v.textContent;
+    if(st.stolenBy !== null){ v.className = "verdict near"; v.textContent = "Robo: +" + ex + " para " + st.teams[st.stolenBy].name + ". " + who + " no puntúa."; }
+    else if(warm()) v.textContent = (pts===ex ? "Casilla exacta." : "Casilla equivocada.") + " En el calentamiento no se puntúa.";
+    else v.textContent = pts===ex ? "Casilla exacta: +" + ex + " para " + who : pts ? "Casilla contigua: +" + pts + " para " + who : "Casilla equivocada: 0 puntos";
+    if(cerca.length) v.textContent += " Robo de " + cerca.join(" y ") + " en la casilla contigua: recupera" + (cerca.length > 1 ? "n" : "") + " el comodín.";
+    if(failed.length) v.textContent += " Robo fallido de " + failed.join(" y ") + ": comodín perdido.";
     $("bComp").setAttribute("aria-pressed", st.bonus.c); $("bTitle").setAttribute("aria-pressed", st.bonus.t);
   }
+}
+
+// Diego (3-XII): más respuesta al acertar
+const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function celebrar(exacta, puntos, equipo){
+  const box = document.querySelector(".slot .hit")?.closest(".slot"); if(!box) return;
+  if(exacta){ box.classList.add("brilla"); setTimeout(() => box.classList.remove("brilla"), 2600); if(!quieto()) confeti(box, LV[st.lvl].ex); }
+  if(puntos > 0) volar(box, puntos, equipo);
+}
+function volar(box, puntos, equipo){   // «+N» sale de la casilla y vuela al marcador; al llegar, el número cambia y late
+  const dest = $("scores").children[equipo]?.querySelector(".pts"); if(!dest) return;
+  const total = st.teams[equipo].pts; dest.textContent = total - puntos;
+  const a = box.getBoundingClientRect(), b = dest.getBoundingClientRect();
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, dx = b.left + b.width / 2 - x0, dy = b.top + b.height / 2 - y0;
+  const v = document.createElement("div"); v.className = "vuelo"; v.textContent = "+" + puntos;
+  v.style.left = x0 + "px"; v.style.top = y0 + "px"; document.body.append(v);
+  const llega = () => { v.remove(); const p = $("scores").children[equipo]?.querySelector(".pts"); if(!p) return;
+    p.textContent = st.teams[equipo].pts; p.classList.remove("late"); void p.offsetWidth; p.classList.add("late"); };
+  if(quieto()){ setTimeout(llega, 700); return; }
+  v.animate([
+    {transform: "translate(-50%,-50%) scale(.3)", opacity: 0},
+    {transform: "translate(-50%,-50%) scale(1.35)", opacity: 1, offset: .22},
+    {transform: "translate(-50%,-50%) scale(1.15)", opacity: 1, offset: .5},
+    {transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.4)`, opacity: .85}
+  ], {duration: 1500, easing: "ease-in-out"}).onfinish = llega;
+}
+function confeti(box, nivel){   // del color de la época; más cuanto más vale el acierto (1, 2 o 3 puntos)
+  document.getElementById("confeti")?.remove();
+  const dpr = devicePixelRatio || 1, cv = document.createElement("canvas"); cv.id = "confeti";
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.append(cv);
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const r = box.getBoundingClientRect(), base = getComputedStyle(box).getPropertyValue("--c").trim() || "#e8b400";
+  const cols = [base, base, base, "#ffffff", "#ffce28"], n = [0, 45, 100, 170][nivel] || 60;
+  const ps = Array.from({length: n}, () => ({
+    x: r.left + Math.random() * r.width, y: r.top + r.height * (.3 + .4 * Math.random()),
+    vx: (Math.random() - .5) * 11, vy: -(4 + Math.random() * 11), w: 6 + Math.random() * 6, h: 10 + Math.random() * 8,
+    a: Math.random() * 6.3, va: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)] }));
+  const t0 = performance.now(), DUR = 2300;
+  (function paso(t){
+    const k = (t - t0) / DUR; g.clearRect(0, 0, innerWidth, innerHeight);
+    if(k >= 1){ cv.remove(); return; }
+    g.globalAlpha = k < .7 ? 1 : (1 - k) / .3;
+    for(const p of ps){ p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.a * 2))); g.restore(); }
+    requestAnimationFrame(paso);
+  })(t0);
 }
 
 $("check").addEventListener("click", () => {
@@ -3036,10 +3091,12 @@ $("check").addEventListener("click", () => {
   const win = st.pick !== rb ? st.steals.find(s => s.pick === rb) : null;   // solo vale la casilla exacta
   st.stolenBy = win ? win.team : null;
   st.steals.forEach(s => { if(s !== win && Math.abs(s.pick - rb) === 1) st.teams[s.team].com++; });   // robo en la casilla contigua: recupera el comodín
-  if(warm()){}   // el calentamiento no puntúa
-  else if(win) st.teams[win.team].pts += LV[st.lvl].ex; else st.teams[st.turn].pts += score(st.pick, rb, st.lvl);
+  const exacta = !!win || st.pick === rb, equipo = win ? win.team : st.turn;
+  const puntos = warm() ? 0 : win ? LV[st.lvl].ex : score(st.pick, rb, st.lvl);
+  st.teams[equipo].pts += puntos;   // el calentamiento no puntúa
   seen.add(d.id); saveSeen();
   save(); render();
+  requestAnimationFrame(() => celebrar(exacta, puntos, equipo));
 });
 $("flip").addEventListener("click", () => { if(!st.revealed) return; st.showQr = !st.showQr; save(); render(); });
 // recuento de comodines: cada 4 que le queden a un equipo valen 1 punto (y se gastan)
