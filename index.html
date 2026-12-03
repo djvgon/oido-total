@@ -205,6 +205,8 @@ header .lvl{margin:0 0 0 auto;justify-content:flex-end;text-align:right;gap:4px 
 details{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 16px}
 summary{cursor:pointer;font-weight:700}
 .set{display:flex;flex-wrap:wrap;gap:12px 20px;padding:12px 0 6px;align-items:end}
+.set .fila{flex-basis:100%;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}.set .fila.centro{align-items:center}.set .fila .chk{padding-bottom:9px}
+.instr{border-top:1.5px solid var(--line);margin-top:10px;padding-top:6px}
 .set label{display:flex;flex-direction:column;gap:4px;font-size:14.5px;color:var(--muted)}
 .set input,.set select{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);min-width:0}
 .set input[type=number]{width:90px}
@@ -298,35 +300,43 @@ summary{cursor:pointer;font-weight:700}
 
   <details id="settings">
     <summary>Ajustes y partida nueva</summary>
-    <p class="rules" id="soundInfo">Sonido: el DJ escanea el código QR con el móvil y deja sonar unos 30 segundos, sin enseñar la pantalla.</p>
-    <p class="rules">Niveles: la partida pasa por tres tableros. En «Calentando» se sitúa la obra en una de siete grandes épocas y cada acierto vale 1 punto. En «Afinando» se afina por estilos y siglos (la Edad Media, en Alta y Baja): 2 puntos el acierto y 1 la casilla contigua. En «¡A por todas!» se afina por cuartos de siglo: 3 puntos el acierto y 1 la contigua. Una ronda es que todos los equipos jueguen una obra; aquí abajo eliges cuántas rondas dura cada nivel, y con 0 ese nivel se salta. Las obras más conocidas salen en el primer nivel y las de entendido en el último. Gana quien más puntos tenga al acabar. Si hay empate en cabeza, la partida sigue sola con rondas de desempate, en las que juegan todos los equipos, hasta que uno quede por delante.</p>
-    <p class="rules">Preguntas al azar: en todos los niveles, cuando el equipo en turno ya ha elegido casilla, a veces aparece una pregunta de dos opciones sobre la obra (¿monofonía o polifonía?, ¿homofonía o polifonía?, ¿vocal o instrumental?; en los siglos XX y XXI, si nació para el concierto o el teatro, o para el cine o el videojuego). Cuenta la obra, no el fragmento: la obertura de una ópera es «vocal». Hay que contestarla antes de comprobar y dentro del tiempo; acertar da un comodín. Todos los equipos reciben el mismo número de preguntas: en ninguno, en uno de cada cuatro, en la mitad o en todos sus turnos de cada nivel, según elijas aquí abajo. El tiempo se puede cambiar en plena partida.</p>
-    <p class="rules">Calentamiento: si lo activas, antes de empezar suena una obra de cada época, por turnos y sin puntos ni comodines, para hacer oído. Reparto: en «Cuánto sale cada época» decides si una época no sale nada, poco, lo normal o mucho.</p>
-    <p class="rules">Comodines (●): cada equipo empieza con dos y gana uno por decir el compositor o la obra antes de comprobar. El equipo en turno puede gastar uno para saltar la obra y recibir la siguiente. «Descartar obra» es para quien dirige el juego: retira la obra que suena y saca otra sin coste para nadie (por ejemplo, si la grabación falla). En «Afinando» y en «¡A por todas!», cuando ya ha elegido casilla, otro equipo puede gastar un comodín para robar: pulsa su nombre y marca otra casilla. Si el equipo en turno no acierta la casilla y el que roba sí, los puntos del acierto son para el que roba; si el que roba cae en la casilla contigua, recupera el comodín, y si cae más lejos, lo pierde. Al acabar la partida, cada 4 comodines que le queden a un equipo valen 1 punto.</p>
     <div class="set">
-      <label for="nTeams">Equipos
+      <div class="fila">   <!-- orden de Diego (3-XII): equipos y rondas; nombres; empezar; preguntas al azar; épocas; instrucciones -->
+        <label for="nTeams">Equipos
         <select id="nTeams"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
       </label>
-      <label for="r0">Rondas de «Calentando» (épocas)
+        <label for="r0">Rondas de «Calentando» (épocas)
         <input type="number" id="r0" min="0" max="9" value="2">
       </label>
-      <label for="r1">Rondas de «Afinando» (siglos)
+        <label for="r1">Rondas de «Afinando» (siglos)
         <input type="number" id="r1" min="0" max="9" value="2">
       </label>
-      <label for="r2">Rondas de «¡A por todas!» (cuartos)
+        <label for="r2">Rondas de «¡A por todas!» (cuartos)
         <input type="number" id="r2" min="0" max="9" value="2">
       </label>
-      <label for="warm" class="chk"><input type="checkbox" id="warm"> Calentamiento previo: una obra de cada época, sin puntos</label>
-      <label for="qfreq">Preguntas al azar (de momento, solo en «Calentando»)
+        <label for="warm" class="chk"><input type="checkbox" id="warm"> Calentamiento previo, sin puntos</label>
+      </div>
+      <div class="names" id="names"></div>
+      <div class="fila centro">
+        <button class="primary" id="newGame">Empezar partida nueva</button>
+        <span class="hint" id="deckInfo"></span>
+      </div>
+      <div class="fila">
+        <label for="qfreq">Preguntas al azar
         <select id="qfreq"><option value="0">Ninguna</option><option value="1">Pocas: uno de cada cuatro turnos</option><option value="2" selected>La mitad de los turnos</option><option value="3">En todos los turnos</option></select>
       </label>
-      <label for="qtime">Tiempo para contestar
+        <label for="qtime">Tiempo para contestar
         <select id="qtime"><option value="5">5 segundos</option><option value="10" selected>10 segundos</option><option value="15">15 segundos</option><option value="20">20 segundos</option><option value="30">30 segundos</option><option value="0">Sin límite</option></select>
       </label>
+      </div>
       <div class="rep" id="rep"><span class="reph">Cuánto sale cada época</span></div>
-      <div class="names" id="names"></div>
-      <button class="primary" id="newGame">Empezar partida nueva</button>
-      <span class="hint" id="deckInfo"></span>
+    </div>
+    <div class="instr">
+    <p class="rules" id="soundInfo">Sonido: el DJ escanea el código QR con el móvil y deja sonar unos 30 segundos, sin enseñar la pantalla.</p>
+    <p class="rules">Niveles: la partida pasa por tres tableros. En «Calentando» se sitúa la obra en una de siete grandes épocas y cada acierto vale 1 punto. En «Afinando» se afina por estilos y siglos (la Edad Media, en Alta y Baja): 2 puntos el acierto y 1 la casilla contigua. En «¡A por todas!» se afina por cuartos de siglo: 3 puntos el acierto y 1 la contigua. Una ronda es que todos los equipos jueguen una obra; arriba eliges cuántas rondas dura cada nivel, y con 0 ese nivel se salta. Las obras más conocidas salen en el primer nivel y las de entendido en el último. Gana quien más puntos tenga al acabar. Si hay empate en cabeza, la partida sigue sola con rondas de desempate, en las que juegan todos los equipos, hasta que uno quede por delante.</p>
+    <p class="rules">Preguntas al azar: en todos los niveles, cuando el equipo en turno ya ha elegido casilla, a veces aparece una pregunta de dos opciones sobre la obra (¿monofonía o polifonía?, ¿homofonía o polifonía?, ¿vocal o instrumental?; en los siglos XX y XXI, si nació para el concierto o el teatro, o para el cine o el videojuego). Cuenta la obra, no el fragmento: la obertura de una ópera es «vocal». Hay que contestarla antes de comprobar y dentro del tiempo; acertar da un comodín. Todos los equipos reciben el mismo número de preguntas: en ninguno, en uno de cada cuatro, en la mitad o en todos sus turnos de cada nivel, según elijas arriba. El tiempo se puede cambiar en plena partida.</p>
+    <p class="rules">Calentamiento: si lo activas, antes de empezar suena una obra de cada época, por turnos y sin puntos ni comodines, para hacer oído. Reparto: en «Cuánto sale cada época» decides si una época no sale nada, poco, lo normal o mucho.</p>
+    <p class="rules">Comodines (●): cada equipo empieza con dos y gana uno por decir el compositor o la obra antes de comprobar. El equipo en turno puede gastar uno para saltar la obra y recibir la siguiente. «Descartar obra» es para quien dirige el juego: retira la obra que suena y saca otra sin coste para nadie (por ejemplo, si la grabación falla). En «Afinando» y en «¡A por todas!», cuando ya ha elegido casilla, otro equipo puede gastar un comodín para robar: pulsa su nombre y marca otra casilla. Si el equipo en turno no acierta la casilla y el que roba sí, los puntos del acierto son para el que roba; si el que roba cae en la casilla contigua, recupera el comodín, y si cae más lejos, lo pierde. Al acabar la partida, cada 4 comodines que le queden a un equipo valen 1 punto.</p>
     </div>
   </details>
 </div>
