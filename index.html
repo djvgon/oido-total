@@ -259,6 +259,12 @@ summary{cursor:pointer;font-weight:700}
 @keyframes brilla{0%,100%{box-shadow:0 0 0 0 rgba(255,206,40,0)}50%{box-shadow:0 0 30px 10px rgba(255,206,40,.9)}}
 #confeti{position:fixed;inset:0;width:100vw;height:100vh;z-index:59;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.slot.brilla,.team .pts.late{animation:none}}
+
+.team.oro{border-color:#d4a017;background:linear-gradient(135deg,#fff8dc,#ffe7a0);box-shadow:0 0 0 3px rgba(212,160,23,.4),0 0 30px rgba(255,196,30,.6)}
+.team.oro .nm,.team.oro .pts{color:#9a6a00;text-shadow:0 0 14px rgba(255,196,30,.9)}
+.team.oro .pts{animation:oro 1.8s ease-in-out infinite}
+@keyframes oro{50%{text-shadow:0 0 26px rgba(255,196,30,1),0 0 6px #fff}}
+@media (prefers-reduced-motion:reduce){.team.oro .pts{animation:none}}
 </style>
 </head>
 <body>
@@ -2830,8 +2836,9 @@ function render(){
   const d = cur();
   // marcador
   $("scores").innerHTML = "";
+  const lead = Math.max(...st.teams.map(t=>t.pts));
   st.teams.forEach((t,i) => {
-    const el = document.createElement("div"); el.className = "team" + (i === st.turn && d ? " turn" : "");
+    const el = document.createElement("div"); el.className = "team" + (i === st.turn && d ? " turn" : "") + (!d && t.pts === lead ? " oro" : "");   // al acabar, el vencedor en dorado (Diego, 3-XII)
     const left = document.createElement("div");
     if(i === st.turn && d){ const tag = document.createElement("span"); tag.className="tag"; tag.textContent="Su turno"; left.append(tag); }
     const nm = document.createElement("span"); nm.className="nm"; nm.textContent=t.name; left.append(nm);
@@ -2839,16 +2846,12 @@ function render(){
     const pts = document.createElement("span"); pts.className="pts"; pts.textContent=t.pts;
     el.append(left, pts); $("scores").append(el);
   });
-  const lead = Math.max(...st.teams.map(t=>t.pts));
   const winners = st.teams.filter(t => t.pts === lead);
   if(!d){
-    const jugadas = st.done.length, rondas = st.rounds.reduce((a,r) => a + r, 0), w = $("win"); w.hidden = false; w.innerHTML = "";
+    const w = $("win"); w.hidden = false; w.innerHTML = "";   // Diego (3-XII): basta con el vencedor y sus puntos
     const l1 = document.createElement("strong");
-    l1.textContent = winners.length > 1 ? "Empate entre " + lista(winners.map(t=>t.name)) + ", con " + lead + " puntos." : "Gana " + winners[0].name + ", con " + lead + " puntos.";
-    const l2 = document.createElement("span");
-    l2.textContent = " La partida ha terminado porque " + (st.agotado ? "no quedan obras en el mazo" : "se han jugado las " + rondas + " rondas previstas" + (st.tb ? " y " + st.tb + (st.tb === 1 ? " ronda" : " rondas") + " de desempate" : "")) + " (" + jugadas + " obras). Clasificación: "
-      + [...st.teams].sort((a,b) => b.pts - a.pts).map(t => t.name + " " + t.pts).join(" · ") + "." + canjeTxt();
-    w.append(l1, l2);
+    l1.textContent = winners.length > 1 ? "¡Empate entre " + lista(winners.map(t=>t.name)) + ", con " + lead + " puntos!" : "¡" + winners[0].name + " vencedor, con " + lead + " puntos!";
+    w.append(l1);
   }
   else if(st.tb && st.inLvl === 0 && !st.revealed){   // aviso al empezar cada ronda de desempate
     const w = $("win"); w.hidden = false; w.innerHTML = "";
