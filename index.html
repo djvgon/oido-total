@@ -66,6 +66,7 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .hint{font-size:14.5px;color:var(--muted);margin:0}
 .player{display:flex;flex-direction:column;gap:6px}
 .player button{font-size:19px;padding:12px 14px}
+.player.app .embedbox{display:none}
 .embedbox{position:fixed;right:0;bottom:0;width:300px;height:152px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden}
 /* Versión con reproductor: el recuadro de Spotify queda a la vista, con el título tapado hasta que se comprueba.
    Solo se deja libre la esquina inferior derecha, donde está su botón de reproducción (el único que da la obra entera). */
@@ -381,6 +382,9 @@ summary{cursor:pointer;font-weight:700}
       </label>
         <label for="qtime">Tiempo para contestar
         <select id="qtime"><option value="5">5 segundos</option><option value="10" selected>10 segundos</option><option value="15">15 segundos</option><option value="20">20 segundos</option><option value="30">30 segundos</option><option value="0">Sin límite</option></select>
+      </label>
+        <label for="sonido">Sonido
+        <select id="sonido"></select>
       </label>
       </div>
       <div class="rep" id="rep"><span class="reph">Cuánto sale cada época</span></div>
@@ -2761,7 +2765,18 @@ let st = null, ctl = null, ctlId = null, playing = false, sonado = false, fin = 
 // Al acabarse los 30 s, Spotify a veces no avisa de la pausa: si la posición no avanza en 2,5 s, se da por acabada (Diego, 3-XII).
 let ultPos = -1, ultAvance = 0, tInicio = 0, spSuena = false;   // spSuena: lo que dice Spotify
 const vivo = () => Date.now() - Math.max(ultAvance, tInicio) < 2500;
-function playBtn(){ const b = $("play"); b.disabled = !ctl || !cur(); b.textContent = !ctl ? "Cargando Spotify…" : playing ? "⏸ Pausar" : fin ? "↺ Volver a escuchar" : "▶ Reproducir"; }
+// Diego (3-XII): sonido por la aplicación de Spotify del ordenador, para oír la obra entera. Se guarda en este navegador, no en la partida.
+const KSON = "oido-total-sonido";
+let sonido = "pag"; try{ if(localStorage.getItem(KSON) === "app") sonido = "app"; }catch(e){}
+const enApp = () => sonido === "app";
+let pstatId = null, spFalla = false;   // spFalla: no se pudo cargar el reproductor de Spotify   // obra para la que se muestra el aviso bajo el botón
+function abrirApp(){ const d = cur(); if(!d) return;
+  if(ctl && playing){ try{ ctl.pause(); }catch(e){} }
+  const a = document.createElement("a"); a.href = "spotify:track:" + d.id; document.body.append(a); a.click(); a.remove();
+  pstatId = d.id; $("pstat").textContent = "Suena en la aplicación de Spotify de este ordenador. Si no empieza sola, pulsa ▶ allí."; $("pstat").hidden = false; }
+function playBtn(){ const b = $("play");
+  if(enApp()){ b.disabled = !cur(); b.textContent = "▶ Abrir en Spotify (obra entera)"; return; }
+  b.disabled = !ctl || !cur(); b.textContent = !ctl ? (spFalla ? "Spotify no carga" : "Cargando Spotify…") : playing ? "⏸ Pausar" : fin ? "↺ Volver a escuchar" : "▶ Reproducir"; }
 function reproducir(){   // Diego (3-XII): si se acaban los 30 s (o la obra), el botón la vuelve a poner desde el principio
   if(!ctl) return;
   if(playing && vivo()){ ctl.pause(); return; }
@@ -3079,8 +3094,10 @@ function render(){
   const fl = $("flip"); fl.hidden = !d; fl.disabled = !d; fl.classList.toggle("turned", st.revealed && !st.showQr);
   fl.setAttribute("aria-label", !st.revealed ? "Código QR de la obra: púlsalo para abrirla en Spotify" : st.showQr ? "Girar para ver la carta" : "Girar para ver el código QR");
   if(!st.revealed){ ["rComp","rSig","rTitle"].forEach(id => $(id).textContent = ""); $("rPips").innerHTML = ""; }
-  $("player").hidden = !STANDALONE || !d;
-  if(STANDALONE) syncPlayer();
+  $("player").hidden = !(STANDALONE || enApp()) || !d;
+  $("player").classList.toggle("app", enApp());
+  if(!d || pstatId !== d.id){ $("pstat").hidden = true; pstatId = null; }
+  syncPlayer(); playBtn();
   $("cardno").hidden = !!d; deckInfo();
   if(!d){ $("cardno").textContent = st.agotado ? "No quedan obras" : "Partida terminada"; return; }
   const url = "https://open.spotify.com/track/" + d.id;
@@ -3183,7 +3200,8 @@ $("check").addEventListener("click", () => {
 // Diego (3-XII): pulsar el QR abre la obra en Spotify, tras un mensaje breve, para escucharla entera (en todas las modalidades)
 let spUrl = "";
 function abrirSp(){ if(!cur()) return;
-  $("spdOk").href = spUrl;
+  $("spdOk").href = enApp() ? "spotify:track:" + cur().id : spUrl;
+  if(enApp()) $("spdOk").removeAttribute("target"); else $("spdOk").target = "_blank";
   $("spdTxt").textContent = st.revealed ? "Podrás escucharla entera." : "Podrás escucharla entera, pero se verá el título.";
   $("spdlg").hidden = false; $("spdOk").focus(); }
 const cerrarSp = () => { $("spdlg").hidden = true; };
@@ -3285,11 +3303,21 @@ $("newGame").addEventListener("click", () => {
   $("settings").open = false; window.scrollTo(0,0);
 });
 
+function sonidoInfo(){
+  $("soundInfo").textContent = enApp()
+    ? "con «Aplicación de Spotify», el botón «Abrir en Spotify» pone la obra entera en la aplicación de Spotify de este ordenador (instalada y con la sesión iniciada; entera, con Premium). Para que la clase no vea el título, el proyector ha de ser una segunda pantalla y no un duplicado (en el Mac: Ajustes del Sistema › Pantallas › el proyector › «Usar como: pantalla ampliada»): el juego en el proyector y Spotify en la pantalla del portátil. La primera vez, el navegador pregunta si abre Spotify: marca «Permitir siempre» y acepta. Si la obra no empieza sola, pulsa ▶ en Spotify."
+    : !STANDALONE ? "el DJ escanea el código QR con el móvil y deja sonar la obra sin enseñar la pantalla. En un ordenador con la aplicación de Spotify, elige arriba «Sonido: aplicación de Spotify» para oírla entera."
+    : "«Reproducir» suena por los altavoces de este equipo sin mostrar el título, pero Spotify suele cortarla a los 30 segundos. Para oírla entera, elige arriba «Sonido: aplicación de Spotify» o escanea el código QR con el móvil.";
+}
+$("sonido").innerHTML = '<option value="pag">' + (STANDALONE ? "Reproductor de esta página (30 s)" : "Código QR con el móvil") + '</option><option value="app">Aplicación de Spotify (obra entera)</option>';
+$("sonido").value = sonido; sonidoInfo();
+$("sonido").addEventListener("change", () => {
+  sonido = $("sonido").value === "app" ? "app" : "pag";
+  try{ localStorage.setItem(KSON, sonido); }catch(e){}
+  if(ctl && playing){ try{ ctl.pause(); }catch(e){} }
+  sonidoInfo(); if(st) render(); });
+$("play").addEventListener("click", () => enApp() ? abrirApp() : reproducir());
 if(STANDALONE){
-  $("soundInfo").textContent = location.protocol === "file:"
-    ? "«Reproducir» suena por los altavoces de este equipo sin mostrar el título. Abierta como archivo del ordenador, esta página solo recibe de Spotify unos 30 segundos de cada obra; para oírla entera, escanea el código QR con el móvil."
-    : "«Reproducir» suena por los altavoces de este equipo sin mostrar el título. Para oír la obra entera hace falta tener iniciada la sesión de Spotify en este navegador; si aun así se corta a los 30 segundos, escanea el código QR con el móvil.";
-  $("play").addEventListener("click", reproducir);
   window.onSpotifyIframeApiReady = api => {
     const d = cur() || DECK[0];
     api.createController($("embed"), {uri: "spotify:track:" + d.id, width: 300, height: 152}, c => {
@@ -3307,7 +3335,7 @@ if(STANDALONE){
     });
   };
   const s = document.createElement("script"); s.src = "https://open.spotify.com/embed/iframe-api/v1"; s.async = true;
-  s.onerror = () => { $("play").textContent = "Spotify no carga"; };
+  s.onerror = () => { spFalla = true; playBtn(); };
   document.body.append(s);
 }
 st = load();
