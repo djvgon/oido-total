@@ -297,6 +297,7 @@ summary{cursor:pointer;font-weight:700}
 .slot .pct b{font-family:var(--display);font-size:20px;margin-right:4px}
 .slot .pct.alto b{color:var(--good)}.slot .pct.medio b{color:var(--near)}.slot .pct.bajo b{color:var(--bad)}
 .board.resumen .slot:disabled{opacity:1;cursor:default}
+.team .fuerte{display:block;font-size:13.5px;font-weight:600;color:var(--good);margin-top:2px}
 </style>
 </head>
 <body>
@@ -2794,6 +2795,17 @@ const KSEEN = "oido-total-jugadas";
 const KREC = "oido-total-record";
 const leerRec = () => { try{ return +localStorage.getItem(KREC) || 0; }catch(e){ return 0; } };
 const VIDAS = 3;
+// Diego (3-XII): al acabar, bajo cada equipo, solo su punto fuerte (periodo con al menos 2 obras suyas y la mitad o más acertadas)
+const nombreL1 = p => p < NPRE ? ({2: "Antigüedad", 3: "Alta Edad Media", 4: "Baja Edad Media", 5: "Siglo XV", 6: "Siglo XVI"})[p]
+  : ["Barroco", "Barroco tardío", "Clasicismo", "Romanticismo", "Siglo XX", "Siglo XXI"][p - NPRE];
+function fuerteDe(eq){
+  const por = {};
+  (st.hist || []).filter(h => h.t === eq).forEach(h => { const p = boxOf(1, DECK[h.i].p); (por[p] = por[p] || {n: 0, ok: 0}).n++; if(h.te) por[p].ok++; });
+  let mejor = null;
+  Object.entries(por).forEach(([p, c]) => { if(c.n < 2 || c.ok < 2 || c.ok / c.n < .5) return;
+    if(!mejor || c.ok / c.n > mejor.r || (c.ok / c.n === mejor.r && c.ok > mejor.ok)) mejor = {p: +p, r: c.ok / c.n, ok: c.ok, n: c.n}; });
+  return mejor ? "Fuerte en " + nombreL1(mejor.p) + " (" + mejor.ok + " de " + mejor.n + ")" : "";
+}
 let seen = new Set(); try{ seen = new Set(JSON.parse(localStorage.getItem(KSEEN)) || []); }catch(e){}
 function saveSeen(){ try{ localStorage.setItem(KSEEN, JSON.stringify([...seen])); }catch(e){} }
 // Sorteo de la obra siguiente: primero la gran época, por papeletas; después una obra de esa época con la nota del nivel.
@@ -2889,6 +2901,7 @@ function render(){
       vi.textContent = "♥".repeat(v) + "♡".repeat(Math.max(0, VIDAS - v)); vi.title = v + (v === 1 ? " vida" : " vidas"); vi.setAttribute("aria-label", vi.title);
       const rc = document.createElement("span"); rc.className = "rec"; rc.textContent = leerRec() ? "récord " + leerRec() : "sin récord todavía";
       left.append(vi, rc); }
+    if(!d && !st.solo){ const f = fuerteDe(i); if(f){ const fu = document.createElement("span"); fu.className = "fuerte"; fu.textContent = f; left.append(fu); } }
     const pts = document.createElement("span"); pts.className="pts"; pts.textContent=t.pts;
     el.append(left, pts); $("scores").append(el);
   });
@@ -3159,7 +3172,7 @@ $("check").addEventListener("click", () => {
   const exacta = !!win || st.pick === rb, equipo = win ? win.team : st.turn;
   const puntos = warm() ? 0 : win ? LV[st.lvl].ex : score(st.pick, rb, st.lvl);
   st.teams[equipo].pts += puntos;   // el calentamiento no puntúa
-  if(!warm()){ (st.hist = st.hist || []).push({i: st.order[st.pos], l: st.lvl, ok: exacta});   // para los aciertos por periodo
+  if(!warm()){ (st.hist = st.hist || []).push({i: st.order[st.pos], l: st.lvl, ok: exacta, t: st.turn, te: st.pick === rb});   // para los aciertos por periodo
     if(st.solo && puntos === 0) st.vidas = Math.max(0, st.vidas - 1); }   // solitario: la casilla equivocada quita una vida (la contigua no)
   seen.add(d.id); saveSeen();
   save(); render();
