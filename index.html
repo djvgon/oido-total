@@ -207,7 +207,7 @@ summary{cursor:pointer;font-weight:700}
 .set{display:flex;flex-wrap:wrap;gap:12px 20px;padding:12px 0 6px;align-items:end}
 .set .fila{flex-basis:100%;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}.set .fila.centro{align-items:center}.set .fila .chk{padding-bottom:9px}
 .instr{border-top:1.5px solid var(--line);margin-top:10px;padding-top:6px}
-.paq{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:start}.paq .reph{flex-basis:100%;font-weight:600}
+.paq{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:start}.paq .reph{flex-basis:100%;font-weight:600}.paq .paqb{flex-basis:100%;display:flex;gap:8px;margin:-2px 0 2px}
 .paqi{display:flex;flex-direction:column;gap:2px}.paqi .chk{color:var(--ink);font-size:15.5px}.paqi details{font-size:14px;color:var(--muted)}.paqi summary{cursor:pointer}
 .paqi ol{max-height:240px;overflow:auto;margin:4px 0;padding-left:24px;max-width:56ch}
 .set label{display:flex;flex-direction:column;gap:4px;font-size:14.5px;color:var(--muted)}
@@ -333,7 +333,7 @@ summary{cursor:pointer;font-weight:700}
       </label>
       </div>
       <div class="rep" id="rep"><span class="reph">Cuánto sale cada época</span></div>
-      <div class="paq" id="paq"><span class="reph">Paquetes de obras</span></div>
+      <div class="paq" id="paq"><span class="reph">Paquetes de obras</span><span class="paqb"><button type="button" class="mini" id="pkTodos">Seleccionar todos</button> <button type="button" class="mini" id="pkNinguno">Quitar todos</button></span></div>
     </div>
     <div class="instr">
     <p class="rules" id="soundInfo">Sonido: el DJ escanea el código QR con el móvil y deja sonar unos 30 segundos, sin enseñar la pantalla.</p>
@@ -3079,6 +3079,7 @@ PAQ.forEach(p => {   // cada paquete: casilla, número de obras y «ver obras»
   det.append(sm, ol); w.append(lb, det); $("paq").append(w);
 });
 const pkVals = () => PAQ.filter(p => $("pk_" + p.k).checked).map(p => p.k);
+[["pkTodos", true], ["pkNinguno", false]].forEach(([id, v]) => $(id).addEventListener("click", () => { PAQ.forEach(p => $("pk_" + p.k).checked = v); deckInfo(); }));
 function nameInputs(keep){
   const n = +$("nTeams").value, box = $("names"), old = [...box.querySelectorAll("input")].map(i=>i.value);
   box.innerHTML = "";
