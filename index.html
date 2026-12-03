@@ -265,6 +265,38 @@ summary{cursor:pointer;font-weight:700}
 .team.oro .pts{animation:oro 1.8s ease-in-out infinite}
 @keyframes oro{50%{text-shadow:0 0 26px rgba(255,196,30,1),0 0 6px #fff}}
 @media (prefers-reduced-motion:reduce){.team.oro .pts{animation:none}}
+
+/* Móvil (Diego, 3-XII): los renglones de dos casillas (XXI, y el XVIII en «Afinando») a partes iguales, y ninguna casilla sola a media anchura */
+@media (max-width:520px){
+  .century.two,.century.ele{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .century.one{grid-template-columns:minmax(0,1fr)}
+  .pre > .slot:last-child:nth-child(odd),.pre > .slot:has(+ .span2){grid-column:1/-1}
+  .bonus button{width:100%}
+}
+
+/* Diego (3-XII): mensaje breve antes de abrir la obra en Spotify */
+.flip{cursor:pointer}
+.spdlg{position:fixed;inset:0;z-index:70;background:rgba(10,12,20,.45);display:grid;place-items:center;padding:16px}
+.spdlg[hidden]{display:none}
+.spbox{background:var(--surface);color:var(--ink);border-radius:14px;padding:18px 20px;max-width:340px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.spT{font-family:var(--display);font-weight:800;font-size:20px;margin:0 0 6px}
+.spbox .hint{margin:0 0 14px}
+.spbtns{display:flex;gap:10px;flex-wrap:wrap}
+.spok{display:inline-block;background:#1db954;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:10px 16px}
+/* Móvil o pantalla estrecha (Diego, 3-XII): reproducir → elegir periodo → comprobar y puntuar */
+@media (max-width:820px){
+  .main{display:flex;flex-direction:column;align-items:stretch}
+  .panel{display:contents}
+  #cardno{order:1}.flip{order:2}.player{order:3}#board{order:4}#steal{order:5}#reveal{order:6}.actions{order:7}
+}
+
+/* Solitario (Diego, 3-XII): vidas, récord y aciertos por periodo al acabar */
+.team .vidas{color:#d62f45;font-size:18px;letter-spacing:2px;line-height:1.1;display:block}
+.team .rec{display:block;font-size:13px;color:var(--muted)}
+.slot .pct{position:relative;z-index:1;margin-top:auto;align-self:flex-start;background:var(--surface);border-radius:999px;padding:2px 10px;font-size:14px;color:var(--muted);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.slot .pct b{font-family:var(--display);font-size:20px;margin-right:4px}
+.slot .pct.alto b{color:var(--good)}.slot .pct.medio b{color:var(--near)}.slot .pct.bajo b{color:var(--bad)}
+.board.resumen .slot:disabled{opacity:1;cursor:default}
 </style>
 </head>
 <body>
@@ -298,7 +330,6 @@ summary{cursor:pointer;font-weight:700}
         <p class="hint" id="pstat" hidden></p>
         <div class="embedbox"><div id="embed"></div><div class="tapa t1">Obra oculta</div><div class="tapa t2">Obra entera: botón de Spotify&nbsp;→</div></div>
       </div>
-      <a class="open" id="open" href="#" target="_blank" rel="noopener">Abrir en Spotify desde este equipo (muestra el título)</a>
       <div class="reveal" id="reveal" hidden>
         <div class="yr" id="rYear" hidden></div>
         <div class="verdict" id="verdict"></div>
@@ -324,7 +355,7 @@ summary{cursor:pointer;font-weight:700}
     <div class="set">
       <div class="fila">   <!-- orden de Diego (3-XII): equipos y rondas; nombres; empezar; preguntas al azar; épocas; instrucciones -->
         <label for="nTeams">Equipos
-        <select id="nTeams"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        <select id="nTeams"><option value="1">1 (solitario)</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
       </label>
         <label for="r0">Rondas de «Calentando» (épocas)
         <input type="number" id="r0" min="0" max="9" value="2">
@@ -355,15 +386,21 @@ summary{cursor:pointer;font-weight:700}
     </div>
     <div class="instr">
     <p class="rules"><b>Sonido:</b> <span id="soundInfo">el DJ escanea el código QR con el móvil y deja sonar unos 30 segundos, sin enseñar la pantalla.</span></p>
-    <p class="rules"><b>Niveles:</b> la partida pasa por tres tableros. En «Calentando» se sitúa la obra en una de siete grandes épocas y cada acierto vale 1 punto. En «Afinando» se afina por estilos y siglos (la Edad Media, en Alta y Baja): 2 puntos el acierto y 1 la casilla contigua. En «¡A por todas!» se afina por cuartos de siglo: 3 puntos el acierto y 1 la contigua. Una ronda es que todos los equipos jueguen una obra; arriba eliges cuántas rondas dura cada nivel, y con 0 ese nivel se salta. Las obras más conocidas salen en el primer nivel y las de entendido en el último. Gana quien más puntos tenga al acabar. Si hay empate en cabeza, la partida sigue sola con rondas de desempate, en las que juegan todos los equipos, hasta que uno quede por delante.</p>
+    <p class="rules"><b>Niveles:</b> la partida pasa por tres tableros. En «Calentando» se sitúa la obra en una de siete grandes épocas y cada acierto vale 1 punto. En «Afinando» se afina por estilos y siglos (la Edad Media, en Alta y Baja): 2 puntos el acierto y 1 la casilla contigua. En «¡A por todas!» se afina por cuartos de siglo: 3 puntos el acierto y 1 la contigua. Una ronda es que todos los equipos jueguen una obra; arriba eliges cuántas rondas dura cada nivel, y con 0 ese nivel se salta. Las obras más conocidas salen en el primer nivel y las de entendido en el último. Gana quien más puntos tenga al acabar. Si hay empate en cabeza, la partida sigue sola con rondas de desempate, en las que juegan todos los equipos, hasta que uno quede por delante. Al terminar, el tablero de «Afinando» muestra qué parte de las obras de cada periodo se acertó (casilla exacta, la del equipo en turno o la de un robo).</p>
     <p class="rules"><b>Preguntas al azar:</b> en todos los niveles, cuando el equipo en turno ya ha elegido casilla, a veces aparece una pregunta de dos opciones sobre la obra (¿monofonía o polifonía?, ¿homofonía o polifonía?, ¿vocal o instrumental?; en los siglos XX y XXI, si nació para el concierto o el teatro, o para el cine o el videojuego). Cuenta la obra, no el fragmento: la obertura de una ópera es «vocal». Hay que contestarla antes de comprobar y dentro del tiempo; acertar da un comodín. Todos los equipos reciben el mismo número de preguntas: en ninguno, en uno de cada cuatro, en la mitad o en todos sus turnos de cada nivel, según elijas arriba. El tiempo se puede cambiar en plena partida.</p>
     <p class="rules"><b>Paquetes:</b> marca los que quieras usar en la partida; una obra sale si está en alguno de los paquetes marcados (una misma obra puede estar en varios: <i>El amor brujo</i> está en Escena y en España e Iberoamérica). «Repertorio base» reúne las obras que no están en ningún otro paquete. En «ver obras» tienes la lista de cada uno.</p>
     <p class="rules"><b>Calentamiento:</b> si lo activas, antes de empezar suena una obra de cada época, por turnos y sin puntos ni comodines, para hacer oído.</p>
     <p class="rules"><b>Reparto:</b> en «Cuánto sale cada época» decides si una época no sale nada, poco, lo normal o mucho.</p>
+    <p class="rules"><b>Solitario:</b> con 1 equipo se juega en solitario, con tres vidas (♥). La casilla equivocada quita una; la contigua, no. Cada ronda es una obra; al acabar el último nivel se sigue en él hasta perder la tercera vida. Al final se ve el récord, guardado en este navegador, y los aciertos de cada periodo sobre el tablero de «Afinando». No hay robos.</p>
     <p class="rules"><b>Comodines (●):</b> cada equipo empieza con dos y gana uno por decir el compositor o la obra antes de comprobar. El equipo en turno puede gastar uno para saltar la obra y recibir la siguiente. «Descartar obra» es para quien dirige el juego: retira la obra que suena y saca otra sin coste para nadie (por ejemplo, si la grabación falla). En «Afinando» y en «¡A por todas!», cuando ya ha elegido casilla, otro equipo puede gastar un comodín para robar: pulsa su nombre y marca otra casilla. Si el equipo en turno no acierta la casilla y el que roba sí, los puntos del acierto son para el que roba; si el que roba cae en la casilla contigua, recupera el comodín, y si cae más lejos, lo pierde. Al acabar la partida, cada 4 comodines que le queden a un equipo valen 1 punto.</p>
     </div>
   </details>
   <p class="cred">Oído Total © 2026 Diego José Vigueras González · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener">Licencia Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0</a> · Las grabaciones pertenecen a sus titulares y suenan desde Spotify.</p>
+</div>
+
+<div class="spdlg" id="spdlg" hidden role="dialog" aria-modal="true" aria-labelledby="spdT">
+  <div class="spbox"><p class="spT" id="spdT">¿Abrir esta obra en Spotify?</p><p class="hint" id="spdTxt"></p>
+  <div class="spbtns"><a class="spok" id="spdOk" href="#" target="_blank" rel="noopener">Abrir en Spotify</a><button type="button" id="spdNo">Cancelar</button></div></div>
 </div>
 
 <div class="drag" id="drag" hidden>
@@ -2753,6 +2790,10 @@ const escena = p => (SCN[p] && escenas[p] >= 0) ? SCN[p][escenas[p]] : "";
 sortearEscenas();
 // Obras ya jugadas en partidas anteriores: no se repiten hasta que se agotan las de su montón
 const KSEEN = "oido-total-jugadas";
+// Solitario (Diego, 3-XII): tres vidas y récord de puntos guardado en este navegador
+const KREC = "oido-total-record";
+const leerRec = () => { try{ return +localStorage.getItem(KREC) || 0; }catch(e){ return 0; } };
+const VIDAS = 3;
 let seen = new Set(); try{ seen = new Set(JSON.parse(localStorage.getItem(KSEEN)) || []); }catch(e){}
 function saveSeen(){ try{ localStorage.setItem(KSEEN, JSON.stringify([...seen])); }catch(e){} }
 // Sorteo de la obra siguiente: primero la gran época, por papeletas; después una obra de esa época con la nota del nivel.
@@ -2778,7 +2819,7 @@ function newGame(names, rounds, rep, calentar, qfreq, qtime, pk){
   if(!rep.some(x => x > 0)) rep = rep.map(() => 1);
   st = { teams: names.map(n => ({name:n, pts:0, com:2})), order:[], pos:0, turn:0, pick:null, revealed:false,
          bonus:{c:false,t:false}, rounds, lvl:0, inLvl:0, over:false, rep, wq:null, wn:0, tb:0, done:[], steals:[], arming:null, stolenBy:null,
-         qfreq: qfreq ?? 2, qtime: qtime ?? 10, qhecho: null, ask:false, qa:null, qt0:null, pkNo: pk && pk.length ? PAQ.map(p => p.k).filter(k => !pk.includes(k)) : [] };
+         solo: names.length === 1, vidas: names.length === 1 ? 3 : null, hist: [], qfreq: qfreq ?? 2, qtime: qtime ?? 10, qhecho: null, ask:false, qa:null, qt0:null, pkNo: pk && pk.length ? PAQ.map(p => p.k).filter(k => !pk.includes(k)) : [] };
   st.lvl = nextLevel(0); if(st.lvl < 0){ st.rounds = [2,2,2]; st.lvl = 0; }
   if(calentar){ st.wq = shuffle([0,1,2,3,4,5,6].filter(e => rep[e] > 0 && DECK.some(d => d.e === e))); st.wn = st.wq.length; st.first = st.lvl; st.lvl = 0; }   // el calentamiento se juega en el tablero de épocas
   qReset(); qTurno();
@@ -2834,23 +2875,36 @@ const cur = () => !st.over && st.pos < st.order.length ? DECK[st.order[st.pos]] 
 
 function render(){
   const d = cur();
+  if(!d && st.solo && st.recAntes === undefined){ st.recAntes = leerRec(); if(st.teams[0].pts > st.recAntes){ try{ localStorage.setItem(KREC, st.teams[0].pts); }catch(e){} } save(); }
   // marcador
   $("scores").innerHTML = "";
   const lead = Math.max(...st.teams.map(t=>t.pts));
   st.teams.forEach((t,i) => {
     const el = document.createElement("div"); el.className = "team" + (i === st.turn && d ? " turn" : "") + (!d && t.pts === lead ? " oro" : "");   // al acabar, el vencedor en dorado (Diego, 3-XII)
     const left = document.createElement("div");
-    if(i === st.turn && d){ const tag = document.createElement("span"); tag.className="tag"; tag.textContent="Su turno"; left.append(tag); }
+    if(i === st.turn && d && !st.solo){ const tag = document.createElement("span"); tag.className="tag"; tag.textContent="Su turno"; left.append(tag); }
     const nm = document.createElement("span"); nm.className="nm"; nm.textContent=t.name; left.append(nm);
     const com = document.createElement("span"); com.className="com"; com.textContent = "●".repeat(Math.min(t.com,8)) || "sin comodines"; com.title = t.com + (t.com === 1 ? " comodín" : " comodines"); com.setAttribute("aria-label", com.title); left.append(com);
+    if(st.solo){ const vi = document.createElement("span"); vi.className = "vidas"; const v = st.vidas ?? VIDAS;
+      vi.textContent = "♥".repeat(v) + "♡".repeat(Math.max(0, VIDAS - v)); vi.title = v + (v === 1 ? " vida" : " vidas"); vi.setAttribute("aria-label", vi.title);
+      const rc = document.createElement("span"); rc.className = "rec"; rc.textContent = leerRec() ? "récord " + leerRec() : "sin récord todavía";
+      left.append(vi, rc); }
     const pts = document.createElement("span"); pts.className="pts"; pts.textContent=t.pts;
     el.append(left, pts); $("scores").append(el);
   });
   const winners = st.teams.filter(t => t.pts === lead);
-  if(!d){
+  if(!d && st.solo){
+    const w = $("win"); w.hidden = false; w.innerHTML = "";
+    const l1 = document.createElement("strong"), p = st.teams[0].pts;
+    const pt = x => x + (x === 1 ? " punto" : " puntos");
+    l1.textContent = p > st.recAntes ? "¡Nuevo récord: " + pt(p) + "!" : pt(p) + " · tu récord: " + st.recAntes;
+    w.append(l1);
+    $("scores").querySelector(".team")?.classList.toggle("oro", p > st.recAntes);
+  }
+  else if(!d){
     const w = $("win"); w.hidden = false; w.innerHTML = "";   // Diego (3-XII): basta con el vencedor y sus puntos
     const l1 = document.createElement("strong");
-    l1.textContent = winners.length > 1 ? "¡Empate entre " + lista(winners.map(t=>t.name)) + ", con " + lead + " puntos!" : "¡" + winners[0].name + " vencedor, con " + lead + " puntos!";
+    l1.textContent = winners.length > 1 ? "¡Empate entre " + lista(winners.map(t=>t.name)) + ", con " + lead + (lead === 1 ? " punto!" : " puntos!") : "¡" + winners[0].name + " vencedor, con " + lead + (lead === 1 ? " punto!" : " puntos!");
     w.append(l1);
   }
   else if(st.tb && st.inLvl === 0 && !st.revealed){   // aviso al empezar cada ronda de desempate
@@ -2860,17 +2914,20 @@ function render(){
     w.append(l1, l2);
   }
   else $("win").hidden = true;
-  const L = st.lvl, niveles = [0,1,2].filter(l => st.rounds[l] > 0);
+  const resumen = !d && (st.hist || []).length > 0;   // al acabar (solitario o equipos; Diego, 3-XII), aciertos por periodo sobre el tablero de «Afinando»
+  const L = resumen ? 1 : st.lvl, niveles = [0,1,2].filter(l => st.rounds[l] > 0);
   $("lvl").innerHTML = "";
   if(d){ const iz = document.createElement("span"), b = document.createElement("b"), de = document.createElement("span");
     if(warm()){ b.textContent = "Calentamiento"; iz.append(b, "obra " + (st.wn - st.wq.length + 1) + " de " + st.wn); }
     else if(st.tb){ b.textContent = "Desempate"; iz.append(b, "ronda extra " + st.tb); }
+    else if(st.solo){ b.textContent = LV[L].n; iz.append(b, st.prorroga ? "hasta perder las vidas" : "obra " + (st.inLvl + 1) + " de " + st.rounds[L]); }
     else { b.textContent = LV[L].n; iz.append(b, "ronda " + (Math.floor(st.inLvl / st.teams.length) + 1) + " de " + st.rounds[L]); }
     de.textContent = warm() ? "Sin puntos: una obra de cada época para hacer oído." : "Acierto " + LV[L].ex + (LV[L].ex === 1 ? " punto." : " puntos.") + (LV[L].adj ? " Casilla contigua " + LV[L].adj + "." : "");
     $("lvl").append(iz, de); }
+  if(resumen){ const b = document.createElement("b"); b.textContent = "Aciertos por periodo"; $("lvl").append(b); }
 
   // tablero
-  const board = $("board"); board.innerHTML = "";
+  const board = $("board"); board.innerHTML = ""; board.classList.toggle("resumen", resumen);
   const real = d ? boxOf(L, d.p) : -1;
   // p: casilla del tablero del nivel actual; o: color, escena y cuartos que se pintan
   const slot = (p, big, small, q, o) => {
@@ -2889,6 +2946,10 @@ function render(){
       b.setAttribute("aria-label", "Siglo " + SIGLOS[Math.floor((p-NPRE)/4)] + ", " + ORD[q] + " cuarto, " + small);
     }
     const yrs = document.createElement("span"); yrs.className="yrs"; yrs.textContent = small;
+    if(resumen){ const hs = st.hist.filter(h => boxOf(1, DECK[h.i].p) === p), ok = hs.filter(h => h.ok).length;
+      const pc = document.createElement("span"); pc.className = "pct " + (!hs.length ? "nada" : ok / hs.length >= .7 ? "alto" : ok / hs.length >= .4 ? "medio" : "bajo");
+      pc.innerHTML = hs.length ? "<b>" + Math.round(100 * ok / hs.length) + " %</b> " + ok + " de " + hs.length : "—";
+      b.append(pc); }
     const got = document.createElement("span"); got.className="got";
     got.textContent = st.done.filter(i => boxOf(L, DECK[i].p) === p && (!o.f || o.f(DECK[i].p))).map(i => tagOf(DECK[i])).join(" · ");   // o.f: trozo de una casilla repartida en varios
     const sc = escena(o.s === undefined ? p : o.s); if(sc){ const dv = document.createElement("span"); dv.className="scn"; dv.setAttribute("aria-hidden","true"); dv.innerHTML = '<svg viewBox="0 -8 320 100" preserveAspectRatio="' + (o.ancha ? "xMaxYMax meet" : "xMidYMax slice") + '">' + sc + "</svg>"; b.append(dv); }
@@ -2961,7 +3022,7 @@ function render(){
   });
 
   // robo con comodín: los demás equipos, cuando el equipo en turno ya ha elegido
-  const sb = $("steal"); sb.innerHTML = ""; sb.hidden = !d || st.revealed || st.pick === null || !LV[L].robo;
+  const sb = $("steal"); sb.innerHTML = ""; sb.hidden = !d || st.revealed || st.pick === null || !LV[L].robo || st.teams.length < 2;
   if(!sb.hidden){
     const lab = document.createElement("span"); lab.className="hint";
     lab.textContent = st.arming !== null ? st.teams[st.arming].name + ": marcad otra casilla" : "Robo con comodín:"; sb.append(lab);
@@ -2975,7 +3036,7 @@ function render(){
   // obra
   $("reveal").hidden = !st.revealed || !d;
   $("check").hidden = st.revealed || !d; $("check").disabled = st.pick === null || (qVisible(d) && !st.qa);
-  $("next").hidden = !st.revealed || !d; $("skip").hidden = st.revealed || !d; $("skip").disabled = !d || st.teams[st.turn].com < 1; if(d && warm()) $("skip").hidden = true;
+  $("next").hidden = !st.revealed || !d; $("next").textContent = st.solo && !warm() && st.vidas <= 0 ? "Ver el resultado" : "Siguiente obra"; $("skip").hidden = st.revealed || !d; $("skip").disabled = !d || st.teams[st.turn].com < 1; if(d && warm()) $("skip").hidden = true;
   document.querySelector("#reveal .bonus").hidden = !!d && warm();
   const qv = qVisible(d), dOpen = qv && !st.qcerr; $("drag").hidden = !dOpen;   // el dragón: hasta que se pulsa «Seguir»
   if(dOpen){
@@ -3000,15 +3061,15 @@ function render(){
   }
   $("drop").hidden = st.revealed || !d;
   document.querySelector(".embedbox").classList.toggle("abierto", !!st.revealed);
-  const fl = $("flip"); fl.hidden = !d; fl.disabled = !st.revealed; fl.classList.toggle("turned", st.revealed && !st.showQr);
-  fl.setAttribute("aria-label", !st.revealed ? "Código QR de la obra" : st.showQr ? "Girar para ver la carta" : "Girar para ver el código QR");
+  const fl = $("flip"); fl.hidden = !d; fl.disabled = !d; fl.classList.toggle("turned", st.revealed && !st.showQr);
+  fl.setAttribute("aria-label", !st.revealed ? "Código QR de la obra: púlsalo para abrirla en Spotify" : st.showQr ? "Girar para ver la carta" : "Girar para ver el código QR");
   if(!st.revealed){ ["rComp","rSig","rTitle"].forEach(id => $(id).textContent = ""); $("rPips").innerHTML = ""; }
-  $("open").hidden = !d || st.revealed; $("player").hidden = !STANDALONE || !d; if(STANDALONE) $("open").hidden = true;
+  $("player").hidden = !STANDALONE || !d;
   if(STANDALONE) syncPlayer();
   $("cardno").hidden = !!d; deckInfo();
-  if(!d){ $("cardno").textContent = "No quedan obras"; return; }
+  if(!d){ $("cardno").textContent = st.agotado ? "No quedan obras" : "Partida terminada"; return; }
   const url = "https://open.spotify.com/track/" + d.id;
-  $("open").href = url;   // sin número bajo el QR (Diego, 3-XII: no aporta nada)
+  spUrl = url;   // sin número bajo el QR (Diego, 3-XII: no aporta nada)
   if($("qr").dataset.id !== d.id){
     const q = qrcode(0, "M"); q.addData(url); q.make();
     $("qr").innerHTML = q.createSvgTag({cellSize:6, margin:0, scalable:true}); $("qr").dataset.id = d.id;
@@ -3033,6 +3094,7 @@ function render(){
     const fallidos = st.steals.filter(s => s.team !== st.stolenBy), cerca = fallidos.filter(s => Math.abs(s.pick - boxReal) === 1).map(s => st.teams[s.team].name), failed = fallidos.filter(s => Math.abs(s.pick - boxReal) !== 1).map(s => st.teams[s.team].name);
     if(st.stolenBy !== null){ v.className = "verdict near"; v.textContent = "Robo: +" + ex + " para " + st.teams[st.stolenBy].name + ". " + who + " no puntúa."; }
     else if(warm()) v.textContent = (pts===ex ? "Casilla exacta." : "Casilla equivocada.") + " En el calentamiento no se puntúa.";
+    else if(st.solo) v.textContent = pts===ex ? "Casilla exacta: +" + ex : pts ? "Casilla contigua: +" + pts : st.vidas > 0 ? "Casilla equivocada: pierdes una vida" : "Casilla equivocada: ¡sin vidas!";
     else v.textContent = pts===ex ? "Casilla exacta: +" + ex + " para " + who : pts ? "Casilla contigua: +" + pts + " para " + who : "Casilla equivocada: 0 puntos";
     if(cerca.length) v.textContent += " Robo de " + cerca.join(" y ") + " en la casilla contigua: recupera" + (cerca.length > 1 ? "n" : "") + " el comodín.";
     if(failed.length) v.textContent += " Robo fallido de " + failed.join(" y ") + ": comodín perdido.";
@@ -3097,16 +3159,33 @@ $("check").addEventListener("click", () => {
   const exacta = !!win || st.pick === rb, equipo = win ? win.team : st.turn;
   const puntos = warm() ? 0 : win ? LV[st.lvl].ex : score(st.pick, rb, st.lvl);
   st.teams[equipo].pts += puntos;   // el calentamiento no puntúa
+  if(!warm()){ (st.hist = st.hist || []).push({i: st.order[st.pos], l: st.lvl, ok: exacta});   // para los aciertos por periodo
+    if(st.solo && puntos === 0) st.vidas = Math.max(0, st.vidas - 1); }   // solitario: la casilla equivocada quita una vida (la contigua no)
   seen.add(d.id); saveSeen();
   save(); render();
   requestAnimationFrame(() => celebrar(exacta, puntos, equipo));
 });
-$("flip").addEventListener("click", () => { if(!st.revealed) return; st.showQr = !st.showQr; save(); render(); });
+// Diego (3-XII): pulsar el QR abre la obra en Spotify, tras un mensaje breve, para escucharla entera (en todas las modalidades)
+let spUrl = "";
+function abrirSp(){ if(!cur()) return;
+  $("spdOk").href = spUrl;
+  $("spdTxt").textContent = st.revealed ? "Podrás escucharla entera." : "Podrás escucharla entera, pero se verá el título.";
+  $("spdlg").hidden = false; $("spdOk").focus(); }
+const cerrarSp = () => { $("spdlg").hidden = true; };
+$("spdNo").addEventListener("click", cerrarSp);
+$("spdOk").addEventListener("click", () => { if(STANDALONE && ctl && playing) ctl.pause(); setTimeout(cerrarSp, 0); });
+$("spdlg").addEventListener("click", e => { if(e.target === $("spdlg")) cerrarSp(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("spdlg").hidden) cerrarSp(); });
+$("flip").addEventListener("click", e => {
+  if(!st.revealed || (st.showQr && e.target.closest("#qr"))){ abrirSp(); return; }   // antes de comprobar, o con el QR a la vista
+  st.showQr = !st.showQr; save(); render();
+});
 // recuento de comodines: cada 4 que le queden a un equipo valen 1 punto (y se gastan)
 function canjear(){ st.teams.forEach(t => { const k = Math.floor(t.com / 4); if(k > 0){ t.pts += k; t.com -= 4 * k; t.canje = (t.canje || 0) + k; } }); }
 const canjeTxt = () => { const c = st.teams.filter(t => t.canje); return c.length ? " Recuento de comodines (cada 4, 1 punto): " + c.map(t => t.name + " +" + t.canje).join(", ") + "." : ""; };
 function draw(){ const i = sortear(); if(i < 0){ st.over = true; st.agotado = true; canjear(); } else { st.order.push(i); st.pos = st.order.length - 1; } }
 function advance(){
+  if(st.solo && !warm() && st.vidas <= 0){ canjear(); st.over = true; save(); render(); return; }   // solitario: sin vidas, fin
   st.showQr = false; st.turn = (st.turn+1) % st.teams.length; st.pick=null; st.revealed=false; st.bonus={c:false,t:false}; st.steals=[]; st.arming=null; st.stolenBy=null;
   if(warm()){ st.wq.shift(); if(!st.wq.length){ st.wq = null; st.lvl = st.first; st.inLvl = 0; st.turn = 0; qReset(); } }
   else {
@@ -3114,6 +3193,7 @@ function advance(){
     if(st.inLvl >= (st.tb ? 1 : st.rounds[st.lvl]) * st.teams.length){
       const n = st.tb ? -1 : nextLevel(st.lvl + 1);
       if(n >= 0){ st.lvl = n; st.inLvl = 0; qReset(); }
+      else if(st.solo){ st.inLvl = 0; st.prorroga = true; }   // solitario: tras el último nivel se sigue en él hasta perder las vidas
       else {
         canjear();   // recuento final: cada 4 comodines, 1 punto
         if(empatados().length > 1){ st.tb = (st.tb || 0) + 1; st.inLvl = 0; }   // empate en cabeza: una ronda más, y así hasta que se deshaga
@@ -3125,9 +3205,15 @@ function advance(){
   save(); render();
 }
 $("next").addEventListener("click", advance);
+// Móvil (Diego, 3-XII): al pasar a otra obra, la página sube sola al reproductor (o al QR)
+function subir(){ if(!matchMedia("(max-width:820px)").matches) return;
+  (STANDALONE ? $("player") : $("flip")).scrollIntoView({behavior: quieto() ? "auto" : "smooth", block: STANDALONE ? "center" : "start"}); }
+let marcaObra = "";
+document.addEventListener("click", e => { if(e.target.closest && e.target.closest("#next,#skip,#drop")) marcaObra = st.order.length + ":" + st.pos + ":" + st.over; }, true);
 $("skip").addEventListener("click", () => { if(st.teams[st.turn].com < 1 || warm()) return; st.teams[st.turn].com--; if(st.qa) st.ask = false; st.qa = null; st.qcerr = false; st.qt0 = null; st.pick=null; st.steals=[]; st.arming=null; draw(); save(); render(); });
 // Descartar: el profesor retira la obra (grabación que falla, obra recién trabajada en clase…) y sale otra; nadie paga ni cobra nada
 $("drop").addEventListener("click", () => { if(st.revealed || !cur()) return; if(st.qa) st.ask = false; st.qa = null; st.qcerr = false; st.qt0 = null; st.pick=null; st.steals=[]; st.arming=null; draw(); save(); render(); });
+["next","skip","drop"].forEach(id => $(id).addEventListener("click", () => { if(marcaObra !== st.order.length + ":" + st.pos + ":" + st.over) subir(); }));
 [["bComp","c"],["bTitle","t"]].forEach(([id,k]) => $(id).addEventListener("click", () => {
   st.bonus[k] = !st.bonus[k]; st.teams[st.turn].com += st.bonus[k] ? 1 : -1; save(); render();
 }));
@@ -3160,11 +3246,14 @@ function deckInfo(){
   let txt = "Saldrán " + n + " de " + DECK.length + " obras";
   if(typeof st !== "undefined" && st && st.rounds && !st.over && st.pos < st.order.length && !warm() && !st.tb){
     const tot = st.rounds.reduce((a,r) => a + r, 0) * st.teams.length, hechas = st.rounds.slice(0, st.lvl).reduce((a,r) => a + r, 0) * st.teams.length + st.inLvl;
-    txt += " · vais por la obra " + (hechas+1) + " de " + tot + " (carta n.º " + DECK[st.order[st.pos]].n + ")";
+    txt += st.solo ? " · vas por la obra " + ((st.hist || []).length + 1) + " (carta n.º " + DECK[st.order[st.pos]].n + ")"
+                   : " · vais por la obra " + (hechas+1) + " de " + tot + " (carta n.º " + DECK[st.order[st.pos]].n + ")";
   }
   $("deckInfo").textContent = txt;
 }
-$("nTeams").addEventListener("change", () => nameInputs());
+$("nTeams").addEventListener("change", () => { nameInputs();
+  // en solitario cada ronda es una sola obra: se proponen 5 por nivel (Diego, 3-XII)
+  if(+$("nTeams").value === 1 && [0,1,2].every(i => +$("r"+i).value <= 2)) [0,1,2].forEach(i => $("r"+i).value = 5); deckInfo(); });
 $("dimg").src = DRAGON; $("dimg").alt = DRAGON_PIE ? "Dragón: " + DRAGON_PIE : "Ojo de dragón"; $("dpie").textContent = DRAGON_PIE;
 $("qseguir").addEventListener("click", qCerrar);
 $("drag").addEventListener("click", e => { if(e.target === $("drag")) qCerrar(); });
