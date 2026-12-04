@@ -212,6 +212,7 @@ summary{cursor:pointer;font-weight:700}
 .instr{border-top:1.5px solid var(--line);margin-top:10px;padding-top:6px}
 .paq{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:start}.cred{font-size:13px;color:var(--muted);margin:18px 0 6px;text-align:center}.cred a{color:inherit}.paq .reph{flex-basis:100%;font-weight:600}.paq .paqb{flex-basis:100%;display:flex;gap:8px;margin:-2px 0 2px}
 .paqi{display:flex;flex-direction:column;gap:2px}.paqi .chk{color:var(--ink);font-size:15.5px}.paqi details{font-size:14px;color:var(--muted)}.paqi summary{cursor:pointer}
+.paqi .paqsp{font-size:14px;color:var(--muted)}.win .listasSp a,#win .listasSp a{color:inherit}
 .paqi ol{max-height:240px;overflow:auto;margin:4px 0;padding-left:24px;max-width:56ch}
 .set label{display:flex;flex-direction:column;gap:4px;font-size:14.5px;color:var(--muted)}
 .set input,.set select{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);min-width:0}
@@ -2732,7 +2733,7 @@ const DECK = [{"c":"Gioachino Rossini","t":"Guillermo Tell (ópera): Obertura","
 const SIGLOS = ["XVII","XVIII","XIX","XX","XXI"];
 const NCUARTOS = s => s === 4 ? 2 : 4;   // del siglo XXI solo existen, de momento, dos cuartos
 const PRE = [{"k": "Antigüedad", "sub": "hasta el s. V"}, {"k": "Canto llano", "sub": "s. VI–IX"}, {"k": "Románico", "sub": "s. X – mediados del XII"}, {"k": "Ars antiqua", "sub": "mediados del XII – s. XIII"}, {"k": "Ars nova", "sub": "s. XIV"}, {"k": "Siglo XV", "sub": "1400–1499"}, {"k": "Siglo XVI", "sub": "1500–1599"}];
-const PAQ = [{"k": "antmed", "t": "Antigüedad y Edad Media", "g": "Periodos"}, {"k": "ren", "t": "Renacimiento", "g": "Periodos"}, {"k": "bar", "t": "Barroco", "g": "Periodos"}, {"k": "cla", "t": "Clasicismo", "g": "Periodos"}, {"k": "rom", "t": "Romanticismo", "g": "Periodos"}, {"k": "s20", "t": "Siglo XX", "g": "Periodos"}, {"k": "s21", "t": "Siglo XXI", "g": "Periodos"}, {"k": "escena", "t": "Escena teatral", "g": "Temas"}, {"k": "medios", "t": "Medios audiovisuales", "g": "Temas"}, {"k": "compositoras", "t": "Compositoras", "g": "Temas"}, {"k": "espana", "t": "España e Iberoamérica", "g": "Temas"}, {"k": "vanguardias", "t": "Vanguardias", "g": "Temas"}, {"k": "flamenco", "t": "Flamenco", "g": "Temas"}, {"k": "popular", "t": "Música popular", "g": "Temas"}, {"k": "jazz", "t": "Jazz", "g": "Temas"}];             // paquetes de obras (Diego, 3-XII): una obra sale si está en alguno de los marcados            // épocas amplias anteriores a 1600
+const PAQ = [{"k": "antmed", "t": "Antigüedad y Edad Media", "g": "Periodos", "sp": "4OYP4EhkPU3lGbWiDI0SYX"}, {"k": "ren", "t": "Renacimiento", "g": "Periodos", "sp": "5qc7WSrbHzpF8JCEvtNih5"}, {"k": "bar", "t": "Barroco", "g": "Periodos", "sp": "25y4njSgTl9JRzT9g51UNN"}, {"k": "cla", "t": "Clasicismo", "g": "Periodos", "sp": "13lRrsC5ZhrUQfmgKQQYOQ"}, {"k": "rom", "t": "Romanticismo", "g": "Periodos", "sp": "0XcdaZNzWBfpeWnzZFhcUH"}, {"k": "s20", "t": "Siglo XX", "g": "Periodos", "sp": "6rtlirFHapdBMELItOBoJE"}, {"k": "s21", "t": "Siglo XXI", "g": "Periodos", "sp": "5gk3H0gPStSPIhR1gzesEs"}, {"k": "escena", "t": "Escena teatral", "g": "Temas", "sp": "70IMDFcpGuvkafSdzAKV1L"}, {"k": "medios", "t": "Medios audiovisuales", "g": "Temas", "sp": "7dSlwvoGw4dldcMnwHcWGf"}, {"k": "compositoras", "t": "Compositoras", "g": "Temas", "sp": "1tdNE2PBhsANj2Xa5YcJIc"}, {"k": "espana", "t": "España e Iberoamérica", "g": "Temas", "sp": "2AtuaUz5egoZT25m1zyle0"}, {"k": "vanguardias", "t": "Vanguardias", "g": "Temas", "sp": "1e2exPNnqjKwhKA7DZRF3P"}, {"k": "flamenco", "t": "Flamenco", "g": "Temas", "sp": "20ljV0fLOXPeBoRUwTxjRq"}, {"k": "popular", "t": "Música popular", "g": "Temas", "sp": "6QqUrgFz69Fm95SgJWtDuU"}, {"k": "jazz", "t": "Jazz", "g": "Temas", "sp": "0Oq5yGcrxWDPUBo5r1LAt3"}];             // paquetes de obras (Diego, 3-XII): una obra sale si está en alguno de los marcados            // épocas amplias anteriores a 1600
 const POST = [];          // tras los 16 cuartos de siglo: el siglo XXI, entero
 const NPRE = PRE.length, NQ = NPRE + 18, NP = NQ + POST.length;
 const named = p => p < NPRE ? PRE[p] : p >= NQ ? POST[p - NQ] : null;
@@ -2939,14 +2940,14 @@ function render(){
     const l1 = document.createElement("strong"), p = st.teams[0].pts;
     const pt = x => x + (x === 1 ? " punto" : " puntos");
     l1.textContent = p > st.recAntes ? "¡Nuevo récord: " + pt(p) + "!" : pt(p) + " · tu récord: " + st.recAntes;
-    w.append(l1);
+    w.append(l1, listasSp());
     $("scores").querySelector(".team")?.classList.toggle("oro", p > st.recAntes);
   }
   else if(!d){
     const w = $("win"); w.hidden = false; w.innerHTML = "";   // Diego (3-XII): basta con el vencedor y sus puntos
     const l1 = document.createElement("strong");
     l1.textContent = winners.length > 1 ? "¡Empate entre " + lista(winners.map(t=>t.name)) + ", con " + lead + (lead === 1 ? " punto!" : " puntos!") : "¡" + winners[0].name + " vencedor, con " + lead + (lead === 1 ? " punto!" : " puntos!");
-    w.append(l1);
+    w.append(l1, listasSp());
   }
   else if(st.tb && st.inLvl === 0 && !st.revealed){   // aviso al empezar cada ronda de desempate
     const w = $("win"); w.hidden = false; w.innerHTML = "";
@@ -3280,13 +3281,20 @@ PAQ.forEach(p => {   // cada paquete: casilla, número de obras y «ver obras»
   const det = document.createElement("details"), sm = document.createElement("summary"), ol = document.createElement("ol");
   sm.textContent = "ver obras";
   obras.forEach(d => { const li = document.createElement("li"); li.textContent = d.d + " · " + d.c + ": " + d.t + (d.r ? " · de musicólogo" : ""); ol.append(li); });
-  det.append(sm, ol); w.append(lb, det); $("paq").append(w);
+  det.append(sm, ol);
+  const sp = document.createElement("a"); sp.className = "paqsp"; sp.href = "https://open.spotify.com/playlist/" + p.sp; sp.target = "_blank"; sp.rel = "noopener"; sp.textContent = "escuchar la lista en Spotify";   // Diego (4-XII)
+  w.append(lb, det, sp); $("paq").append(w);
 });
 { const h = document.createElement("span"); h.className = "paqg"; h.textContent = "Más"; $("paq").append(h);
   const w = document.createElement("div"); w.className = "paqi"; const lb = document.createElement("label"); lb.className = "chk"; lb.htmlFor = "musico";
   const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "musico"; cb.addEventListener("change", deckInfo);
   lb.append(cb, " Incluir obras de musicólogo (" + DECK.filter(d => d.r).length + ")"); w.append(lb); $("paq").append(w); }
 const pkVals = () => PAQ.filter(p => $("pk_" + p.k).checked).map(p => p.k);
+function listasSp(){   // Diego (4-XII): al acabar, las listas de Spotify de los paquetes jugados
+  const pk = st ? pkDe(st) : null, ps = PAQ.filter(p => p.sp && (!pk || pk.includes(p.k)));
+  const sp = document.createElement("span"); sp.className = "listasSp"; sp.append("Escucha las obras en Spotify: ");
+  ps.forEach((p, i) => { if(i) sp.append(" · "); const a = document.createElement("a"); a.href = "https://open.spotify.com/playlist/" + p.sp; a.target = "_blank"; a.rel = "noopener"; a.textContent = p.t; sp.append(a); });
+  return sp; }
 [["pkTodos", true], ["pkNinguno", false]].forEach(([id, v]) => $(id).addEventListener("click", () => { PAQ.forEach(p => $("pk_" + p.k).checked = v); deckInfo(); }));
 function nameInputs(keep){
   const n = +$("nTeams").value, box = $("names"), old = [...box.querySelectorAll("input")].map(i=>i.value);
