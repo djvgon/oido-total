@@ -289,6 +289,9 @@ summary{cursor:pointer;font-weight:700}
   .main{display:flex;flex-direction:column;align-items:stretch}
   .panel{display:contents}
   #cardno{order:1}.flip{order:2}.player{order:3}#board{order:4}#steal{order:5}#reveal{order:6}.actions{order:7}
+  /* Diego (4-XII): cuando suena desde el reproductor (no desde el QR de la carta), la carta va justo encima de «Comprobar» */
+  body.cartaAbajo .player{order:1} body.cartaAbajo #board{order:2} body.cartaAbajo #steal{order:3}
+  body.cartaAbajo #cardno{order:4} body.cartaAbajo .flip{order:5} body.cartaAbajo #reveal{order:6}
 }
 
 /* Solitario (Diego, 3-XII): vidas, récord y aciertos por periodo al acabar */
@@ -3103,6 +3106,7 @@ function render(){
   fl.setAttribute("aria-label", !st.revealed ? "Código QR de la obra: púlsalo para abrirla en Spotify" : st.showQr ? "Girar para ver la carta" : "Girar para ver el código QR");
   if(!st.revealed){ ["rComp","rSig","rTitle"].forEach(id => $(id).textContent = ""); $("rPips").innerHTML = ""; }
   $("player").hidden = !(STANDALONE || enApp()) || !d;
+  document.body.classList.toggle("cartaAbajo", STANDALONE || enApp());
   $("player").classList.toggle("app", enApp());
   if(!d || pstatId !== d.id){ $("pstat").hidden = true; pstatId = null; }
   syncPlayer(); playBtn();
@@ -3146,7 +3150,7 @@ function render(){
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function celebrar(exacta, puntos, equipo){
   const box = document.querySelector(".slot .hit")?.closest(".slot"); if(!box) return;
-  if(exacta){ box.classList.add("brilla"); setTimeout(() => box.classList.remove("brilla"), 2600); if(!quieto()) confeti(box, LV[st.lvl].ex); }
+  if(exacta){ box.classList.add("brilla"); setTimeout(() => box.classList.remove("brilla"), 2600); if(!quieto()) confeti([box, $("flip")], LV[st.lvl].ex); }   // Diego (4-XII): también desde la carta, que en el móvil queda a la vista
   if(puntos > 0) volar(box, puntos, equipo);
 }
 function volar(box, puntos, equipo){   // «+N» sale de la casilla y vuela al marcador; al llegar, el número cambia y late
@@ -3166,14 +3170,16 @@ function volar(box, puntos, equipo){   // «+N» sale de la casilla y vuela al m
     {transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.4)`, opacity: .85}
   ], {duration: 1500, easing: "ease-in-out"}).onfinish = llega;
 }
-function confeti(box, nivel){   // del color de la época; más cuanto más vale el acierto (1, 2 o 3 puntos)
+function confeti(cajas, nivel){   // del color de la época; más cuanto más vale el acierto (1, 2 o 3 puntos); sale de cada caja visible
   document.getElementById("confeti")?.remove();
   const dpr = devicePixelRatio || 1, cv = document.createElement("canvas"); cv.id = "confeti";
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.append(cv);
   const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const r = box.getBoundingClientRect(), base = getComputedStyle(box).getPropertyValue("--c").trim() || "#e8b400";
+  const base = getComputedStyle(cajas[0]).getPropertyValue("--c").trim() || "#e8b400";
   const cols = [base, base, base, "#ffffff", "#ffce28"], n = [0, 45, 100, 170][nivel] || 60;
-  const ps = Array.from({length: n}, () => ({
+  const rs = cajas.filter(Boolean).map(c => c.getBoundingClientRect()).filter(r => r.width && r.bottom > 0 && r.top < innerHeight);
+  if(!rs.length){ cv.remove(); return; }
+  const ps = Array.from({length: n * rs.length}, (_, i) => rs[i % rs.length]).map(r => ({
     x: r.left + Math.random() * r.width, y: r.top + r.height * (.3 + .4 * Math.random()),
     vx: (Math.random() - .5) * 11, vy: -(4 + Math.random() * 11), w: 6 + Math.random() * 6, h: 10 + Math.random() * 8,
     a: Math.random() * 6.3, va: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)] }));
