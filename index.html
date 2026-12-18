@@ -321,6 +321,9 @@ summary{cursor:pointer;font-weight:700}
 
 .ttl .trad{display:block;margin-top:5px;font:italic 400 .78em/1.25 Inter,system-ui,sans-serif;opacity:.92}
 .nota .hilo:disabled{opacity:.45;cursor:not-allowed}
+.team .revive{display:block;margin-top:6px;font:700 13px/1 inherit;padding:8px 12px;border-radius:999px;border:2px solid #d62f45;background:#fff;color:#d62f45;cursor:pointer;animation:revive 1.1s ease-in-out infinite}
+@keyframes revive{50%{box-shadow:0 0 0 6px rgba(214,47,69,.18)}}
+@media (prefers-reduced-motion:reduce){.team .revive{animation:none}}
 </style>
 </head>
 <body>
@@ -381,6 +384,9 @@ summary{cursor:pointer;font-weight:700}
         <label for="nTeams">Equipos
         <select id="nTeams"><option value="1">1 (solitario)</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
       </label>
+        <label for="modoSolo" id="modoSoloL" hidden>En solitario
+        <select id="modoSolo"><option value="reto">Reto personal (vidas y récord)</option><option value="explorar">Explorar (sin vidas)</option></select>
+      </label>
         <label for="r0">Rondas de «Calentando» (épocas)
         <input type="number" id="r0" min="0" max="9" value="2">
       </label>
@@ -418,9 +424,9 @@ summary{cursor:pointer;font-weight:700}
     <p class="rules"><b>Paquetes:</b> marca los que quieras usar en la partida; una obra sale si está en alguno de los paquetes marcados (una misma obra puede estar en varios: <i>El amor brujo</i> está en Escena teatral y en España e Iberoamérica). Cada obra de concierto está en el paquete de su periodo, y algunas además en uno o varios de los temas; el flamenco, la música popular y el jazz están solo en los suyos. Para practicar un periodo o un tema, pulsa «Quitar todos» y marca solo ese. En «ver obras» tienes la lista de cada uno. «Incluir obras de musicólogo» añade, dentro de los paquetes marcados, nueve obras que de serie no salen: reconstrucciones de música antigua y medieval y compositores de contexto del Clasicismo.</p>
     <p class="rules"><b>Calentamiento:</b> si lo activas, antes de empezar suena una obra de cada época, por turnos y sin puntos ni comodines, para hacer oído.</p>
     <p class="rules"><b>Reparto:</b> en «Cuánto sale cada época» decides si una época no sale nada, poco, lo normal o mucho.</p>
-    <p class="rules"><b>Solitario:</b> con 1 equipo se juega en solitario, con tres vidas (♥). La casilla equivocada quita una; la contigua, no. Cada ronda es una obra; al acabar el último nivel se sigue en él hasta perder la tercera vida. Al final se ve el récord, guardado en este navegador, y los aciertos de cada periodo sobre el tablero de «Afinando». No hay robos.</p>
+    <p class="rules"><b>Solitario:</b> con 1 equipo se juega en solitario, y cada ronda es una obra. Hay dos modos. En <b>Reto personal</b> tienes tres vidas (♥): la casilla equivocada quita una; la contigua, no. Al acabar el último nivel se sigue en él hasta perder la tercera vida, y al final se ve el récord, guardado en este navegador. Si has perdido alguna vida y reúnes 7 comodines, aparece un botón para reponerla a cambio de ellos. Los agujeros de gusano funcionan como por equipos. En <b>Explorar</b> no hay vidas ni récord: la partida acaba al terminar las rondas, y los hilos entre obras se siguen libremente, sin gastar comodines. En los dos modos, al final se ven los aciertos de cada periodo.</p>
     <p class="rules"><b>Comodines (●):</b> cada equipo empieza con dos y gana uno por decir el compositor o la obra antes de comprobar. El equipo en turno puede gastar uno para saltar la obra y recibir la siguiente. «Descartar obra» es para quien dirige el juego: retira la obra que suena y saca otra sin coste para nadie (por ejemplo, si la grabación falla). En «Afinando» y en «¡A por todas!», cuando ya ha elegido casilla, otro equipo puede gastar un comodín para robar: pulsa su nombre y marca otra casilla. Si el equipo en turno no acierta la casilla y el que roba sí, los puntos del acierto son para el que roba; si el que roba cae en la casilla contigua, recupera el comodín, y si cae más lejos, lo pierde. Al acabar la partida, cada 4 comodines que le queden a un equipo valen 1 punto.</p>
-    <p class="rules"><b>Agujeros de gusano:</b> algunas obras están conectadas con otras de otro tiempo. Al comprobar una de ellas, el equipo en turno, haya acertado o no, puede gastar un comodín para entrar en el agujero: repite turno con la obra conectada y con una pista. Ese turno extra no cuenta como ronda ni lleva pregunta, y los demás pueden robar. Si acierta la casilla exacta, elige entre plantarse o seguir un segundo turno extra a doble o nada: la casilla exacta vale el doble y la contigua lo normal, pero si falla pierde lo que ganó en el primero. Después pasa el turno. En solitario, los hilos siguen siendo libres.</p>
+    <p class="rules"><b>Agujeros de gusano:</b> algunas obras están conectadas con otras de otro tiempo. Al comprobar una de ellas, el equipo en turno, haya acertado o no, puede gastar un comodín para entrar en el agujero: repite turno con la obra conectada que elija, y con una pista. Ese turno extra no cuenta como ronda ni lleva pregunta, y los demás pueden robar. Si acierta la casilla exacta, elige entre plantarse o seguir un segundo turno extra a doble o nada, a ciegas: sin elegir, sin pista y con una obra menos conocida. La casilla exacta vale el doble y la contigua lo normal, pero si falla pierde lo que ganó en el primero (en «Calentando», la época de al lado ni suma ni resta). Quien roba en el segundo extra gana lo normal, no el doble. Después pasa el turno.</p>
     </div>
   </details>
   <p class="cred">Oído Total © 2026 Diego José Vigueras González · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="license noopener">Licencia Creative Commons Reconocimiento-NoComercial-CompartirIgual 4.0</a> · Las grabaciones pertenecen a sus titulares y suenan desde Spotify.</p>
@@ -2855,31 +2861,32 @@ let seen = new Set(); try{ seen = new Set(JSON.parse(localStorage.getItem(KSEEN)
 function saveSeen(){ try{ localStorage.setItem(KSEEN, JSON.stringify([...seen])); }catch(e){} }
 // Sorteo de la obra siguiente: primero la gran época, por papeletas; después una obra de esa época con la nota del nivel.
 // Cada sorteo es independiente del anterior; lo único que no puede repetirse es la obra.
-function sortear(){
+function sortear(dif){   // dif: dificultad pedida (segundo extra del agujero de gusano); si no hay obras de esa, las del nivel
   const l = st.lvl, used = new Set(st.order), w = e => PESO[e] * st.rep[e];
   const usadas = new Set(st.order.map(i => obraDe(DECK[i])));   // de una obra ya jugada no sale otro movimiento en la misma partida
   let pool = DECK.map((d,i)=>i).filter(i => !used.has(i) && !usadas.has(obraDe(DECK[i])) && st.rep[DECK[i].e] > 0 && enPaq(DECK[i], pkDe(st), st.mus));
   if(warm()){ const q = pool.filter(i => DECK[i].e === st.wq[0]); if(q.length) pool = q; }   // en el calentamiento la época viene dada
   if(!pool.length) return -1;
-  let cand = pool.filter(i => NOTAS[l].includes(DECK[i].g)); if(!cand.length) cand = pool;
+  let notas = NOTAS[l]; if(dif && pool.some(i => DECK[i].g === dif)) notas = [dif];
+  let cand = pool.filter(i => notas.includes(DECK[i].g)); if(!cand.length) cand = pool;
   const fresh = cand.filter(i => !seen.has(DECK[i].id)); if(fresh.length) cand = fresh;
   const eps = [...new Set(cand.map(i => DECK[i].e))];
   let tot = eps.reduce((a,e) => a + w(e), 0), r = azar01() * tot, ep = eps[0];
   for(const e of eps){ r -= w(e); if(r < 0){ ep = e; break; } }
   let inEp = cand.filter(i => DECK[i].e === ep);
-  const pref = inEp.filter(i => DECK[i].g === NOTAS[l][0]);
+  const pref = inEp.filter(i => DECK[i].g === notas[0]);
   if(pref.length && (pref.length === inEp.length || azar01() < .75)) inEp = pref;
   const grupos = {}; inEp.forEach(i => (grupos[obraDe(DECK[i])] = grupos[obraDe(DECK[i])] || []).push(i));
   const gs = Object.values(grupos), g = gs[azar(gs.length)];   // cada obra cuenta una vez, tenga los movimientos que tenga
   return g[azar(g.length)];
 }
 function nextLevel(from){ for(let l=from;l<3;l++) if(st.rounds[l] > 0) return l; return -1; }
-function newGame(names, rounds, rep, calentar, qfreq, qtime, pk, mus){
+function newGame(names, rounds, rep, calentar, qfreq, qtime, pk, mus, modo){
   sortearEscenas();
   if(!rep.some(x => x > 0)) rep = rep.map(() => 1);
   st = { teams: names.map(n => ({name:n, pts:0, com:2})), order:[], pos:0, turn:0, pick:null, revealed:false,
          bonus:{c:false,t:false}, rounds, lvl:0, inLvl:0, over:false, rep, wq:null, wn:0, tb:0, done:[], steals:[], arming:null, stolenBy:null,
-         solo: names.length === 1, vidas: names.length === 1 ? 3 : null, hist: [], qfreq: qfreq ?? 2, qtime: qtime ?? 10, qhecho: null, mus: !!mus, ask:false, qa:null, qt0:null, pkNo: pk && pk.length ? PAQ.map(p => p.k).filter(k => !pk.includes(k)) : [] };
+         solo: names.length === 1, modo: names.length === 1 ? (modo === "explorar" ? "explorar" : "reto") : null, vidas: names.length === 1 && modo !== "explorar" ? 3 : null, hist: [], qfreq: qfreq ?? 2, qtime: qtime ?? 10, qhecho: null, mus: !!mus, ask:false, qa:null, qt0:null, pkNo: pk && pk.length ? PAQ.map(p => p.k).filter(k => !pk.includes(k)) : [] };
   st.lvl = nextLevel(0); if(st.lvl < 0){ st.rounds = [2,2,2]; st.lvl = 0; }
   if(calentar){ st.wq = shuffle([0,1,2,3,4,5,6].filter(e => rep[e] > 0 && DECK.some(d => juega(d, mus) && d.e === e))); st.wn = st.wq.length; st.first = st.lvl; st.lvl = 0; }   // el calentamiento se juega en el tablero de épocas
   qReset(); qTurno();
@@ -2898,6 +2905,12 @@ const qTxt = d => QESP[d.q] ? QESP[d.q][0] : QTXT[d.e], qOps = d => QESP[d.q] ? 
 const juega = (d, mus) => d.g <= 3 && (!d.r || !!mus);
 // Diego (4-XII): una obra con varios movimientos (campo «o») cuenta como una sola en el sorteo; sale uno de sus movimientos
 const obraDe = d => d.o || ("n" + d.n);
+// Solitario en dos modos (Diego, 18-XII): «Reto personal» (tres vidas, récord y agujeros de gusano con riesgo; es el de siempre) y
+// «Explorar» (sin vidas ni récord; acaba al terminar las rondas; los hilos son libres). Las partidas guardadas sin modo son de reto.
+const VIDA_COM = 7;   // comodines que cuesta reponer una vida en «Reto personal» (Diego, 18-XII: «7, por decir algo»)
+const reto = () => !!st && st.solo && st.modo !== "explorar";
+const explora = () => !!st && st.solo && st.modo === "explorar";
+const gusOn = () => !!st && !warm() && !st.over && (!st.solo || (reto() && st.vidas > 0));   // ¿hay agujeros de gusano ahora?
 const enPaq = (d, pk, mus) => juega(d, mus) && (!pk || (d.pk || ["base"]).some(k => pk.includes(k)));
 // La partida guarda los paquetes desmarcados, para que un paquete nuevo salga marcado en las partidas ya empezadas.
 // Las partidas antiguas guardaban los marcados (st.pk), cuando solo existían estos tres.
@@ -2941,7 +2954,7 @@ const cur = () => !st.over && st.pos < st.order.length ? DECK[st.order[st.pos]] 
 
 function render(){
   const d = cur();
-  if(!d && st.solo && st.recAntes === undefined){ st.recAntes = leerRec(); if(st.teams[0].pts > st.recAntes){ try{ localStorage.setItem(KREC, st.teams[0].pts); }catch(e){} } save(); }
+  if(!d && reto() && st.recAntes === undefined){ st.recAntes = leerRec(); if(st.teams[0].pts > st.recAntes){ try{ localStorage.setItem(KREC, st.teams[0].pts); }catch(e){} } save(); }
   // marcador
   $("scores").innerHTML = "";
   const lead = Math.max(...st.teams.map(t=>t.pts));
@@ -2951,10 +2964,14 @@ function render(){
     if(i === st.turn && d && !st.solo){ const tag = document.createElement("span"); tag.className="tag"; tag.textContent="Su turno"; left.append(tag); }
     const nm = document.createElement("span"); nm.className="nm"; nm.textContent=t.name; left.append(nm);
     const com = document.createElement("span"); com.className="com"; com.textContent = "●".repeat(Math.min(t.com,8)) || "sin comodines"; com.title = t.com + (t.com === 1 ? " comodín" : " comodines"); com.setAttribute("aria-label", com.title); left.append(com);
-    if(st.solo){ const vi = document.createElement("span"); vi.className = "vidas"; const v = st.vidas ?? VIDAS;
+    if(explora()){ const rc = document.createElement("span"); rc.className = "rec"; rc.textContent = "explorando"; left.append(rc); }
+    if(reto()){ const vi = document.createElement("span"); vi.className = "vidas"; const v = st.vidas ?? VIDAS;
       vi.textContent = "♥".repeat(v) + "♡".repeat(Math.max(0, VIDAS - v)); vi.title = v + (v === 1 ? " vida" : " vidas"); vi.setAttribute("aria-label", vi.title);
       const rc = document.createElement("span"); rc.className = "rec"; rc.textContent = leerRec() ? "récord " + leerRec() : "sin récord todavía";
-      left.append(vi, rc); }
+      left.append(vi, rc);
+      if(d && !st.over && !warm() && v < VIDAS && t.com >= VIDA_COM){   // salta el botón en cuanto hay comodines de sobra y una vida perdida
+        const rv = document.createElement("button"); rv.type = "button"; rv.className = "revive"; rv.textContent = "♥ Reponer una vida · −" + VIDA_COM + " comodines";
+        rv.onclick = () => { if(st.teams[0].com < VIDA_COM || st.vidas >= VIDAS) return; st.teams[0].com -= VIDA_COM; st.vidas++; save(); render(); }; left.append(rv); } }
     if(!d && !st.solo){ const f = fuerteDe(i); if(f){ const fu = document.createElement("span"); fu.className = "fuerte"; fu.textContent = f; left.append(fu); } }
     const pts = document.createElement("span"); pts.className="pts"; pts.textContent=t.pts;
     el.append(left, pts); $("scores").append(el);
@@ -2964,9 +2981,9 @@ function render(){
     const w = $("win"); w.hidden = false; w.innerHTML = "";
     const l1 = document.createElement("strong"), p = st.teams[0].pts;
     const pt = x => x + (x === 1 ? " punto" : " puntos");
-    l1.textContent = p > st.recAntes ? "¡Nuevo récord: " + pt(p) + "!" : pt(p) + " · tu récord: " + st.recAntes;
+    l1.textContent = explora() ? "Fin del paseo: " + pt(p) : p > st.recAntes ? "¡Nuevo récord: " + pt(p) + "!" : pt(p) + " · tu récord: " + st.recAntes;
     w.append(l1, listasSp());
-    $("scores").querySelector(".team")?.classList.toggle("oro", p > st.recAntes);
+    $("scores").querySelector(".team")?.classList.toggle("oro", reto() && p > st.recAntes);
   }
   else if(!d){
     const w = $("win"); w.hidden = false; w.innerHTML = "";   // Diego (3-XII): basta con el vencedor y sus puntos
@@ -2989,8 +3006,8 @@ function render(){
     else if(st.tb){ b.textContent = "Desempate"; iz.append(b, "ronda extra " + st.tb); }
     else if(st.solo){ b.textContent = LV[L].n; iz.append(b, st.prorroga ? "hasta perder las vidas" : "obra " + (st.inLvl + 1) + " de " + st.rounds[L]); }
     else { b.textContent = LV[L].n; iz.append(b, "ronda " + (Math.floor(st.inLvl / st.teams.length) + 1) + " de " + st.rounds[L]); }
-    if(st.gus && !st.solo && !warm()){ const g = st.gus; iz.append(" · agujero de gusano");
-      de.textContent = "Turno extra de " + st.teams[st.turn].name + (g.n === 2 ? ": casilla exacta, " + (2 * LV[L].ex) + " puntos; si falla, pierde " + (g.gan || 0) + "." : ".") + (g.pista && !st.revealed ? " Pista: " + g.pista : ""); }
+    if(st.gus && !warm()){ const g = st.gus; iz.append(" · agujero de gusano");
+      de.textContent = (st.solo ? "Obra extra" : "Turno extra de " + st.teams[st.turn].name) + (g.n === 2 ? ": casilla exacta, " + (2 * LV[L].ex) + " puntos; si falla, pierde " + (g.gan || 0) + "." : ".") + (g.pista && !st.revealed ? " Pista: " + g.pista : "") + (g.n === 2 && g.con && st.revealed ? " La conexión: " + g.con : ""); }
     else de.textContent = warm() ? "Sin puntos: una obra de cada época para hacer oído." : "Acierto " + LV[L].ex + (LV[L].ex === 1 ? " punto." : " puntos.") + (LV[L].adj ? " Casilla contigua " + LV[L].adj + "." : "");
     $("lvl").append(iz, de); }
   if(resumen){ const b = document.createElement("b"); b.textContent = "Aciertos por periodo"; $("lvl").append(b); }
@@ -3106,7 +3123,7 @@ function render(){
   $("reveal").hidden = !st.revealed || !d;
   ponerNota(st.revealed && d ? d : null);
   $("check").hidden = st.revealed || !d; $("check").disabled = st.pick === null || (qVisible(d) && !st.qa);
-  $("next").hidden = !st.revealed || !d; $("next").textContent = st.solo && !warm() && st.vidas <= 0 ? "Ver el resultado" : "Siguiente obra"; $("skip").hidden = st.revealed || !d; $("skip").disabled = !d || st.teams[st.turn].com < 1; if(d && warm()) $("skip").hidden = true;
+  $("next").hidden = !st.revealed || !d; $("next").textContent = reto() && !warm() && st.vidas <= 0 ? "Ver el resultado" : "Siguiente obra"; $("skip").hidden = st.revealed || !d; $("skip").disabled = !d || st.teams[st.turn].com < 1; if(d && warm()) $("skip").hidden = true;
   document.querySelector("#reveal .bonus").hidden = !!d && warm();
   const qv = qVisible(d), dOpen = qv && !st.qcerr; $("drag").hidden = !dOpen;   // el dragón: hasta que se pulsa «Seguir»
   if(dOpen){
@@ -3168,12 +3185,13 @@ function render(){
     const fallidos = st.steals.filter(s => s.team !== st.stolenBy), cerca = fallidos.filter(s => Math.abs(s.pick - boxReal) === 1).map(s => st.teams[s.team].name), failed = fallidos.filter(s => Math.abs(s.pick - boxReal) !== 1).map(s => st.teams[s.team].name);
     if(st.stolenBy !== null){ v.className = "verdict near"; v.textContent = "Robo: +" + ex + " para " + st.teams[st.stolenBy].name + ". " + who + " no puntúa."; }
     else if(warm()) v.textContent = (pts===ex ? "Casilla exacta." : "Casilla equivocada.") + " En el calentamiento no se puntúa.";
-    else if(st.solo) v.textContent = pts===ex ? "Casilla exacta: +" + ex : pts ? "Casilla contigua: +" + pts : st.vidas > 0 ? "Casilla equivocada: pierdes una vida" : "Casilla equivocada: ¡sin vidas!";
+    else if(st.solo) v.textContent = pts===ex ? "Casilla exacta: +" + ex : pts ? "Casilla contigua: +" + pts : explora() ? "Casilla equivocada: 0 puntos" : st.vidas > 0 ? "Casilla equivocada: pierdes una vida" : "Casilla equivocada: ¡sin vidas!";
     else v.textContent = pts===ex ? "Casilla exacta: +" + ex + " para " + who : pts ? "Casilla contigua: +" + pts + " para " + who : "Casilla equivocada: 0 puntos";
-    if(st.gus && st.gus.n === 2 && !st.solo){ const g = st.gus;
+    if(st.gus && st.gus.n === 2){ const g = st.gus, sep = () => /[.!]$/.test(v.textContent) ? " " : ". ";
       if(g.res === "doble") v.textContent = "Casilla exacta en el agujero de gusano: ¡el doble! +" + (2 * ex) + " para " + who;
-      else if(g.res === "pierde") v.textContent += g.menos ? ". " + who + " pierde " + (g.menos === 1 ? "el punto" : "los " + g.menos + " puntos") + " del turno extra anterior." : ". " + who + " no tenía nada que perder.";
-      else if(g.res === "conserva") v.textContent += ". " + who + " conserva lo ganado."; }
+      else if(g.res === "pierde") v.textContent += g.menos ? sep() + who + " pierde " + (g.menos === 1 ? "el punto" : "los " + g.menos + " puntos") + " del turno extra anterior." : sep() + who + " no tenía nada que perder.";
+      else if(g.res === "roza"){ v.className = "verdict near"; v.textContent = "Época de al lado: ni suma ni resta. " + who + " conserva lo ganado."; }
+      else if(g.res === "conserva") v.textContent += sep() + who + " conserva lo ganado."; }
     if(cerca.length) v.textContent += " Robo de " + cerca.join(" y ") + " en la casilla contigua: recupera" + (cerca.length > 1 ? "n" : "") + " el comodín.";
     if(failed.length) v.textContent += " Robo fallido de " + failed.join(" y ") + ": comodín perdido.";
     $("bComp").setAttribute("aria-pressed", st.bonus.c); $("bTitle").setAttribute("aria-pressed", st.bonus.t);
@@ -3243,10 +3261,11 @@ $("check").addEventListener("click", () => {
   if(st.gus && !warm()){ const g = st.gus, mio = st.pick === rb, t = st.teams[st.turn];   // agujero de gusano (Diego, 18-XII)
     if(g.n === 1){ g.gan = win ? 0 : puntos; g.ok = mio; }                                // primer turno extra: sin castigo; si acierta la exacta, podrá seguir
     else if(mio){ t.pts += puntos; vuelo = 2 * puntos; g.res = "doble"; }                 // segundo: la casilla exacta vale el doble
+    else if(LV[st.lvl].adj === 0 && Math.abs(st.pick - rb) === 1) g.res = "roza";         // «Calentando» no tiene casilla contigua: la época de al lado ni suma ni resta
     else if(score(st.pick, rb, st.lvl) === 0){ g.menos = Math.min(g.gan || 0, t.pts); t.pts -= g.menos; g.res = "pierde"; }   // fallo: pierde lo ganado en el primero, nunca más
     else g.res = "conserva"; }                                                             // contigua: puntúa lo normal y conserva
   if(!warm()){ (st.hist = st.hist || []).push({i: st.order[st.pos], l: st.lvl, ok: exacta, t: st.turn, te: st.pick === rb});   // para los aciertos por periodo
-    if(st.solo && puntos === 0) st.vidas = Math.max(0, st.vidas - 1); }   // solitario: la casilla equivocada quita una vida (la contigua no)
+    if(reto() && puntos === 0) st.vidas = Math.max(0, st.vidas - 1); }   // solitario: la casilla equivocada quita una vida (la contigua no)
   seen.add(d.id); saveSeen();
   save(); render();
   requestAnimationFrame(() => celebrar(exacta, vuelo, equipo));
@@ -3270,32 +3289,33 @@ $("flip").addEventListener("click", e => {
 // recuento de comodines: cada 4 que le queden a un equipo valen 1 punto (y se gastan)
 function canjear(){ st.teams.forEach(t => { const k = Math.floor(t.com / 4); if(k > 0){ t.pts += k; t.com -= 4 * k; t.canje = (t.canje || 0) + k; } }); }
 const canjeTxt = () => { const c = st.teams.filter(t => t.canje); return c.length ? " Recuento de comodines (cada 4, 1 punto): " + c.map(t => t.name + " +" + t.canje).join(", ") + "." : ""; };
-function draw(){ let i = -1;
+function draw(dif){ let i = -1;
   if(st.hilo != null){ const k = DECK.findIndex(d => d.n === st.hilo); st.hilo = null; if(k >= 0 && !st.order.includes(k)) i = k; }   // «Tira del hilo»: la obra conectada, aunque su paquete no esté marcado
-  if(i < 0) i = sortear(); if(i < 0){ st.over = true; st.agotado = true; canjear(); } else { st.order.push(i); st.pos = st.order.length - 1; } }
+  if(i < 0) i = sortear(dif); if(i < 0){ st.over = true; st.agotado = true; canjear(); } else { st.order.push(i); st.pos = st.order.length - 1; } }
 // Agujero de gusano (Diego, 18-XII-2026): los hilos, por equipos. Entrar cuesta un comodín y el equipo repite turno con la obra conectada.
 // El turno extra no cuenta como ronda ni lleva pregunta del dragón; los demás pueden robar. Si acierta la casilla exacta, puede plantarse o seguir
 // un segundo turno extra a doble o nada. Como mucho, dos turnos extra.
-function turnoExtra(){
+const DIF_SEGUNDO = [2, 3, 3];   // dificultad de la obra del segundo extra cuando sale del sorteo: un escalón por encima (Diego, 18-XII); el tablero no cambia
+function turnoExtra(dif){
   st.showQr = false; st.pick = null; st.revealed = false; st.bonus = {c:false,t:false}; st.steals = []; st.arming = null; st.stolenBy = null;
   st.ask = false; st.qa = null; st.qt0 = null; st.qcerr = false;
-  draw(); save(); render(); if(typeof subir === "function") subir();
+  draw(dif); save(); render(); if(typeof subir === "function") subir();
 }
 function entrarGusano(h){
-  const t = st.teams[st.turn]; if(st.solo || warm() || st.over || st.gus || !st.revealed || t.com < 1) return;
+  const t = st.teams[st.turn]; if(!gusOn() || st.gus || !st.revealed || t.com < 1) return;
   t.com--; st.gus = {n: 1, pista: h[1], gan: 0, ok: false}; st.hilo = h[0]; turnoExtra();
 }
 function segundoExtra(){
   const g = st.gus, d = cur(); if(!g || g.n !== 1 || !g.ok || !st.revealed || st.over) return;
   const libres = (d.h || []).filter(h => { const k = DECK.findIndex(x => x.n === h[0]); return k >= 0 && !st.order.includes(k); });
-  g.n = 2; g.ok = false;
-  if(libres.length){ const h = libres[azar(libres.length)]; st.hilo = h[0]; g.pista = h[1]; }   // si la obra nueva tiene hilos, uno de ellos al azar
-  else { st.hilo = null; g.pista = null; }                                                       // si no, una obra al azar, como cualquier otra
-  turnoExtra();
+  g.n = 2; g.ok = false; g.pista = null;                                    // el segundo extra es a ciegas: sin elegir y sin pista
+  g.con = null;
+  if(libres.length){ const h = libres[azar(libres.length)]; st.hilo = h[0]; g.con = h[1]; turnoExtra(); }   // si la obra nueva tiene hilos, manda el hilo: uno de ellos al azar; la conexión se cuenta al comprobar
+  else { st.hilo = null; turnoExtra(DIF_SEGUNDO[st.lvl]); }                      // si no, una obra del sorteo, de las difíciles
 }
 function advance(){
   st.gus = null;
-  if(st.solo && !warm() && st.vidas <= 0){ canjear(); st.over = true; save(); render(); return; }   // solitario: sin vidas, fin
+  if(reto() && !warm() && st.vidas <= 0){ canjear(); st.over = true; save(); render(); return; }   // solitario: sin vidas, fin
   st.showQr = false; st.turn = (st.turn+1) % st.teams.length; st.pick=null; st.revealed=false; st.bonus={c:false,t:false}; st.steals=[]; st.arming=null; st.stolenBy=null;
   if(warm()){ st.wq.shift(); if(!st.wq.length){ st.wq = null; st.lvl = st.first; st.inLvl = 0; st.turn = 0; qReset(); } }
   else {
@@ -3303,7 +3323,7 @@ function advance(){
     if(st.inLvl >= (st.tb ? 1 : st.rounds[st.lvl]) * st.teams.length){
       const n = st.tb ? -1 : nextLevel(st.lvl + 1);
       if(n >= 0){ st.lvl = n; st.inLvl = 0; qReset(); }
-      else if(st.solo){ st.inLvl = 0; st.prorroga = true; }   // solitario: tras el último nivel se sigue en él hasta perder las vidas
+      else if(reto()){ st.inLvl = 0; st.prorroga = true; }   // solitario: tras el último nivel se sigue en él hasta perder las vidas
       else {
         canjear();   // recuento final: cada 4 comodines, 1 punto
         if(empatados().length > 1){ st.tb = (st.tb || 0) + 1; st.inLvl = 0; }   // empate en cabeza: una ronda más, y así hasta que se deshaga
@@ -3357,7 +3377,7 @@ function ponerNota(d){   // Diego (4-XII): nota sobre el tablero al comprobar; s
   document.querySelectorAll(".nota, .velo, #verNota").forEach(n => n.remove()); document.body.classList.remove("conNota");
   let hilos = d && !st.over ? (d.h || []).filter(h => { const k = DECK.findIndex(x => x.n === h[0]); return k >= 0 && !st.order.includes(k); }) : [];
   // Por equipos, el hilo es un «agujero de gusano» (Diego, 18-XII): cuesta un comodín y da un turno extra; dentro de uno no se abre otro
-  const equipos = !!d && !st.solo && !warm() && !st.over, g = st.gus;
+  const equipos = !!d && gusOn(), g = st.gus;
   if(equipos && g) hilos = [];
   const decide = equipos && !!g && g.n === 1 && g.ok;   // acertó la exacta en el primer extra: plantarse o seguir a doble o nada
   if(!d || (!d.nt && !hilos.length && !decide)) { if(!d) notaCerrada = null; return; }
@@ -3369,17 +3389,17 @@ function ponerNota(d){   // Diego (4-XII): nota sobre el tablero al comprobar; s
   if(ok) n.style.setProperty("--c", getComputedStyle(ok).getPropertyValue("--c"));
   if(d.nt){ const tx = document.createElement("p"); tx.textContent = d.nt; n.append(tx); }
   const sal = document.createElement("div"); sal.className = "hilos";
-  const sig = document.createElement("button"); sig.type = "button"; sig.className = "primary sig"; sig.textContent = decide ? "Plantarse: pasa el turno" : $("next").textContent; sig.onclick = () => { st.hilo = null; $("next").click(); }; sal.append(sig);
+  const sig = document.createElement("button"); sig.type = "button"; sig.className = "primary sig"; sig.textContent = decide ? (st.solo ? "Plantarse y seguir" : "Plantarse: pasa el turno") : $("next").textContent; sig.onclick = () => { st.hilo = null; $("next").click(); }; sal.append(sig);
   const flecha = () => { const fl = document.createElement("span"); fl.className = "hilof"; fl.textContent = "→"; fl.setAttribute("aria-hidden", "true"); return fl; };
   if(hilos.length){ const et = document.createElement("strong"); et.className = "hilot"; sal.append(et);
     const sinCom = equipos && st.teams[st.turn].com < 1;
-    et.textContent = !equipos ? "o tira del hilo" : sinCom ? "agujero de gusano: hace falta 1 comodín" : "o entra en un agujero de gusano · 1 comodín · repites turno";
+    et.textContent = !equipos ? "o tira del hilo" : sinCom ? "agujero de gusano: hace falta 1 comodín" : "o entra en un agujero de gusano · 1 comodín · " + (st.solo ? "obra extra con pista" : "repites turno");
     hilos.forEach(h => { const b = document.createElement("button"); b.type = "button"; b.className = "hilo"; b.textContent = h[1];
       if(equipos){ b.disabled = sinCom; b.onclick = () => entrarGusano(h); } else b.onclick = () => { st.hilo = h[0]; $("next").click(); };
       sal.append(flecha(), b); }); }
   if(decide){ const et = document.createElement("strong"); et.className = "hilot"; et.textContent = "o sigue por el agujero de gusano"; sal.append(et);
     const b = document.createElement("button"); b.type = "button"; b.className = "hilo";
-    b.textContent = "Doble o nada: casilla exacta, +" + (2 * LV[st.lvl].ex) + "; si falláis, −" + (g.gan || 0); b.onclick = segundoExtra; sal.append(flecha(), b); }
+    b.textContent = "Doble o nada, sin pista: casilla exacta, +" + (2 * LV[st.lvl].ex) + "; si " + (st.solo ? "fallas" : "falláis") + ", −" + (g.gan || 0); b.onclick = segundoExtra; sal.append(flecha(), b); }
   n.append(sal); document.body.classList.add("conNota");   // mientras la nota está abierta, el «Siguiente obra» de la izquierda se esconde: solo hay un sitio donde seguir
   if(matchMedia("(max-width:820px)").matches){ n.style.order = getComputedStyle($("flip")).order; $("flip").after(n); return; }   // en el móvil, justo debajo de la carta
   const velo = document.createElement("div"); velo.className = "velo"; velo.title = "Esconder la nota"; velo.onclick = () => { notaCerrada = d.n; render(); };
@@ -3422,7 +3442,11 @@ function deckInfo(){
   }
   $("deckInfo").textContent = txt;
 }
-$("nTeams").addEventListener("change", () => { nameInputs();
+const KSOLO = "oido-total-solo";
+try{ if(localStorage.getItem(KSOLO) === "explorar") $("modoSolo").value = "explorar"; }catch(e){}
+$("modoSolo").addEventListener("change", () => { try{ localStorage.setItem(KSOLO, $("modoSolo").value); }catch(e){} });
+const verModoSolo = () => { $("modoSoloL").hidden = +$("nTeams").value !== 1; };
+$("nTeams").addEventListener("change", () => { nameInputs(); verModoSolo();
   // en solitario cada ronda es una sola obra: se proponen 5 por nivel (Diego, 3-XII)
   if(+$("nTeams").value === 1 && [0,1,2].every(i => +$("r"+i).value <= 2)) [0,1,2].forEach(i => $("r"+i).value = 5); deckInfo(); });
 $("dimg").src = DRAGON; $("dimg").alt = DRAGON_PIE ? "Dragón: " + DRAGON_PIE : "Ojo de dragón"; $("dpie").textContent = DRAGON_PIE;
@@ -3435,7 +3459,7 @@ $("newGame").addEventListener("click", () => {
   const names = [...$("names").querySelectorAll("input")].map((i,k) => i.value.trim() || "Equipo "+(k+1));
   const rounds = ["r0","r1","r2"].map(id => Math.min(9, Math.max(0, Math.floor(+$(id).value || 0))));
   let pk = pkVals(); if(!pk.length){ PAQ.forEach(p => $("pk_" + p.k).checked = true); pk = pkVals(); deckInfo(); }   // sin ningún paquete no habría obras: se marcan todos
-  newGame(names, rounds, repVals(), $("warm").checked, +$("qfreq").value, +$("qtime").value, pk, $("musico").checked);
+  newGame(names, rounds, repVals(), $("warm").checked, +$("qfreq").value, +$("qtime").value, pk, $("musico").checked, $("modoSolo").value);
   $("settings").open = false; window.scrollTo(0,0);
 });
 
@@ -3477,6 +3501,8 @@ if(STANDALONE){
 st = load();
 if(st){ $("musico").checked = !!st.mus; const pkSel = pkDe(st); PAQ.forEach(p => $("pk_" + p.k).checked = !pkSel || pkSel.includes(p.k)); $("nTeams").value = st.teams.length; st.rounds.forEach((r,i) => $("r"+i).value = r); st.rep.forEach((v,e) => $("rep"+e).value = String(v)); $("warm").checked = !!st.wn; $("qfreq").value = String(st.qfreq ?? 2); $("qtime").value = String(st.qtime ?? 10); nameInputs(st.teams.map(t=>t.name)); deckInfo(); render(); }
 else { $("nTeams").value = 3; nameInputs(); deckInfo(); newGame(["Equipo 1","Equipo 2","Equipo 3"], [2,2,2], [1,1,1,1,1,1,1], false); }
+if(st && st.solo && st.modo) $("modoSolo").value = st.modo;
+verModoSolo();
 </script>
 </body>
 </html>
